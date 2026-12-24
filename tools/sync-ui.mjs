@@ -57,6 +57,15 @@ export function syncUi() {
     copyFileSync(resolve(sourceApp, rel), resolve(root, rel));
   }
 
+  // Sync calibrated lightweight AI from ../chess/ai.js as ai-lite.js for L1-L5
+  // (L6 Grandmaster and Evaluate remain 100% Stockfish 19 Lite NNUE WASM in ai.js).
+  let liteAi = readFileSync(resolve(sourceApp, 'ai.js'), 'utf8').replaceAll('\r\n', '\n');
+  liteAi = '// Synced from ../chess/ai.js for calibrated L1-L5 (L6 & Evaluate use Stockfish 19 WASM in ai.js).\n' +
+    liteAi
+      .replace('const ChessAI = (() => {', 'const ChessAILite = (() => {')
+      .replace('module.exports = ChessAI;', 'module.exports = ChessAILite;');
+  writeFileSync(resolve(root, 'ai-lite.js'), liteAi);
+
   // Sync index.html with Chess Master metadata, URLs, and GPL-3.0 license link
   let html = readFileSync(resolve(sourceApp, 'index.html'), 'utf8').replaceAll('\r\n', '\n');
   html = html
@@ -68,6 +77,7 @@ export function syncUi() {
     .replaceAll('https://peterkuo.github.io/chess/', 'https://peterkuo.github.io/chess-master/')
     .replace('download="chess.html"', 'download="chess-master.html"')
     .replace('data-text="appTitle">Chess</strong>', 'data-text="appTitle">Chess Master</strong>')
+    .replace('<script defer src="./ai.js"></script>', '<script defer src="./ai-lite.js"></script>\n  <script defer src="./ai.js"></script>')
     .replace('© 2026 TaiOne · MIT License', '© 2026 TaiOne · GNU GPL-3.0-or-later (Stockfish 19 WASM)');
   writeFileSync(resolve(root, 'index.html'), html);
 

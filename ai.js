@@ -6,6 +6,7 @@
 
 const ChessAI = (() => {
   const E = typeof ChessEngine !== 'undefined' ? ChessEngine : require('./engine.js');
+  const Lite = typeof ChessAILite !== 'undefined' ? ChessAILite : (typeof require === 'function' ? require('./ai-lite.js') : null);
 
   const LEVELS = {
     1: { depth: 1, timeMs: 100, multiPv: 5, pickPool: 4 },
@@ -289,7 +290,18 @@ const ChessAI = (() => {
   }
 
   async function chooseMoveAsync(st, level = 4, options = {}) {
-    const cfg = LEVELS[level] || LEVELS[4];
+    // Levels 1-5 inherit calibrated lightweight ChessAILite (instant, zero WASM cold-start,
+    // verified monotonic 65%-92% ladder); Level 6 Grandmaster runs full-strength Stockfish 19 WASM.
+    if (level >= 1 && level <= 5 && Lite) {
+      const res = await Lite.chooseMoveAsync(st, level, options);
+      if (!res) return null;
+      return {
+        ...res,
+        winPct: res.winPct != null ? res.winPct : scoreToWinPct(res.score)
+      };
+    }
+
+    const cfg = LEVELS[level] || LEVELS[6];
     const start = Date.now();
     const legal = E.generateLegalMoves(st);
     if (legal.length === 0) return null;
@@ -413,7 +425,7 @@ const ChessAI = (() => {
         E.applyMoveInPlace(nextSt, item.move);
         const oppLegal = E.generateLegalMoves(nextSt);
         if (oppLegal.length === 0) {
-          const isMate = E.isInCheck(nextSt, nextSt.turn);
+          const isMate = E.isInCheck(nextSt.board, nextSt.turn);
           adjusted.push({ move: item.move, score: isMate ? 20000 : 0, winPct: isMate ? 99 : 50 });
           continue;
         }
