@@ -1,4 +1,4 @@
-const XiangqiQR = (() => {
+const QrEncode = (() => {
 /* @paulmillr/qr 0.3.0 — browser wrapper, MIT option
 The MIT License (MIT)
 
