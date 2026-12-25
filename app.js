@@ -20,6 +20,60 @@
   const LANG_KEY = CFG.id + '.language';
   const STATE_KEY = CFG.id + '.state';
   const PREFS_KEY = CFG.id + '.prefs';
+  const SCHEMA_VERSION = 1;
+
+  function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeStorageSet(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch { return false; }
+  }
+  function safeStorageRemove(key) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+
+  function safeReloadPage() {
+    window.location.assign(window.location.href);
+  }
+
+  function showErrorFallback() {
+    const box = document.getElementById('errorFallback');
+    if (!box) return;
+    const t = typeof T === 'function' ? T() : null;
+    const msgEl = document.getElementById('errorFallbackMsg');
+    const reloadEl = document.getElementById('errorReloadBtn');
+    const resetEl = document.getElementById('errorResetBtn');
+    if (msgEl && t && t.errorFallbackMsg) msgEl.textContent = t.errorFallbackMsg;
+    if (reloadEl && t && t.errorReload) reloadEl.textContent = t.errorReload;
+    if (resetEl && t && t.errorReset) resetEl.textContent = t.errorReset;
+    box.hidden = false;
+  }
+
+  function shouldIgnoreGlobalError(msg, err) {
+    if (err && err.name === 'AbortError') return true;
+    const text = String(msg || (err && err.message) || '');
+    if (!text) return false;
+    return /ResizeObserver loop|Script error\.?$/i.test(text);
+  }
+
+  window.addEventListener('error', ev => {
+    if (shouldIgnoreGlobalError(ev.message, ev.error)) return;
+    showErrorFallback();
+  });
+  window.addEventListener('unhandledrejection', ev => {
+    if (shouldIgnoreGlobalError(ev.reason && ev.reason.message, ev.reason)) return;
+    showErrorFallback();
+  });
+
+  const errorReloadBtn = document.getElementById('errorReloadBtn');
+  const errorResetBtn = document.getElementById('errorResetBtn');
+  if (errorReloadBtn) errorReloadBtn.onclick = () => safeReloadPage();
+  if (errorResetBtn) errorResetBtn.onclick = () => {
+    safeStorageRemove(STATE_KEY);
+    safeStorageRemove(PREFS_KEY);
+    safeStorageRemove(LANG_KEY);
+    safeReloadPage();
+  };
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const CELL = 60;
@@ -51,12 +105,12 @@
 
   // --- Preferences & Language ---
   let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  langChoice ||= matchLanguage(safeStorageGet(LANG_KEY));
 
-  const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: 'deep', evalSelf: MAX_LEVEL, evalOpponent: 'auto' };
+  const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: CFG.defaultEvalProfile || 'deep', evalSelf: MAX_LEVEL, evalOpponent: 'auto' };
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
-    if (saved && typeof saved === 'object') {
+    const saved = JSON.parse(safeStorageGet(PREFS_KEY) || 'null');
+    if (saved && typeof saved === 'object' && (!('schemaVersion' in saved) || (typeof saved.schemaVersion === 'number' && saved.schemaVersion <= SCHEMA_VERSION))) {
       if (typeof saved.sound === 'boolean') prefs.sound = saved.sound;
       if (saved.startupMode === 'fixed' || saved.startupMode === 'last') prefs.startupMode = saved.startupMode;
       if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= MAX_LEVEL) {
@@ -75,7 +129,7 @@
   } catch {}
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    safeStorageSet(PREFS_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...prefs }));
   }
 
   function effectiveEvalOpponent() {
@@ -231,17 +285,17 @@
 
   function saveState() {
     if (pvpMode !== 'ai') return;
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify({
-        startFen, moves, cursor, playerSide, level
-      }));
-    } catch {}
+    safeStorageSet(STATE_KEY, JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      startFen, moves, cursor, playerSide, level
+    }));
   }
 
   function loadState() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+      const raw = JSON.parse(safeStorageGet(STATE_KEY) || 'null');
       if (!raw || typeof raw !== 'object') return false;
+      if ('schemaVersion' in raw && (typeof raw.schemaVersion !== 'number' || raw.schemaVersion > SCHEMA_VERSION)) return false;
       if (typeof raw.startFen === 'string' && E.parseFen(raw.startFen)) startFen = raw.startFen;
       if (Array.isArray(raw.moves)) moves = raw.moves.filter(m => typeof m === 'string');
       if (Number.isInteger(raw.cursor)) cursor = Math.max(0, Math.min(moves.length, raw.cursor));
@@ -904,6 +958,7 @@
     }
 
     const effectiveOver = gameStatus.over || Boolean(pvpOutcome);
+    if (el('quickShareBtn')) el('quickShareBtn').classList.toggle('is-highlight', mode === 'play' && effectiveOver);
     const showResumeAi = reviewingHistory && pvpMode === 'ai' && !effectiveOver && state.turn !== playerSide;
     if (el('resumeAiBtn')) el('resumeAiBtn').hidden = !showResumeAi;
     if (reviewingHistory && pvpMode !== 'online' && !effectiveOver) {
@@ -2034,10 +2089,23 @@
   el('studySearch').oninput = () => { studyQuery = el('studySearch').value; renderStudyLibrary(); };
 
   document.addEventListener('keydown', ev => {
-    if (mode !== 'study' || !studyData) return;
-    if (document.querySelector('dialog[open]')) return;
     const tag = ev.target && ev.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const hasOpenDialog = Boolean(document.querySelector('dialog[open]'));
+    if (ev.key === 'Escape' && !hasOpenDialog) {
+      if (pendingPromo) { hidePromoPicker(); ev.preventDefault(); return; }
+      const fbRow = el('copyFallbackRow');
+      if (fbRow && !fbRow.hidden) { fbRow.hidden = true; ev.preventDefault(); return; }
+    }
+    if (!hasOpenDialog && !isTyping && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === '?') {
+      ev.preventDefault();
+      el('copyUrlStatus').textContent = '';
+      updateStartupStatus();
+      helpDialog.showModal();
+      return;
+    }
+    if (mode !== 'study' || !studyData) return;
+    if (hasOpenDialog || isTyping) return;
     if (ev.key === 'ArrowLeft') { ev.preventDefault(); stepStudy(-1); }
     else if (ev.key === 'ArrowRight') { ev.preventDefault(); stepStudy(1); }
     else if (ev.key === 'Home') { ev.preventDefault(); jumpStudy(0); }
@@ -2214,12 +2282,14 @@
   }
 
   let toastTimer = null;
+  let toastSeq = 0;
   function showToast(msg, anchorEl = null) {
     const toast = el('appToast');
     if (!toast || !msg) return;
+    const seq = ++toastSeq;
     toast.textContent = msg;
     const trigger = anchorEl || (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
-    toast.classList.remove('is-anchored');
+    toast.classList.remove('is-anchored', 'show');
     toast.style.left = '';
     toast.style.top = '';
     toast.hidden = false;
@@ -2243,15 +2313,18 @@
         toast.style.top = `${Math.round(y)}px`;
       }
     }
+    void toast.offsetWidth;
     toast.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
+      if (seq !== toastSeq) return;
       toast.classList.remove('show');
       setTimeout(() => {
+        if (seq !== toastSeq) return;
         try { if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) toast.hidePopover(); } catch {}
         toast.hidden = true;
-      }, 220);
-    }, 2400);
+      }, 200);
+    }, 1800);
   }
 
   function tryCopySync(text) {
@@ -2457,6 +2530,25 @@
     const uciMoves = snap.moves.map(m => E.moveToUci(m));
     copyText(buildStudyShareUrl(snap.startFen, uciMoves, uciMoves.length, snap.studyId), el('exportStatus'), T().copiedStudyUrl, el('copyStudyUrlBtn'));
   };
+  if (el('shareAppBtn')) {
+    el('shareAppBtn').onclick = async () => {
+      const t = T();
+      const url = PUBLIC_URL;
+      const anchor = el('shareAppBtn');
+      const statusNode = el('exportStatus');
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: t.appTitle, text: t.shareAppDesc || t.appTitle, url });
+          if (statusNode) { statusNode.className = 'inline-status'; statusNode.textContent = t.shareAppCopied || t.copiedUrl; }
+          showToast(t.shareAppCopied || t.copiedUrl, anchor);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copyText(url, statusNode, t.shareAppCopied || t.copiedUrl, anchor);
+    };
+  }
   el('importFile').onchange = async ev => {
     const file = ev.target.files?.[0];
     if (!file) return;
@@ -2749,6 +2841,13 @@
     languageEl.options[0].textContent = t.auto;
     languageEl.value = langChoice || 'auto';
     for (const id of ['language', 'help', 'close']) if (el(id)) el(id).setAttribute('aria-label', t[id]);
+    if (el('quickShareBtn')) {
+      el('quickShareBtn').setAttribute('aria-label', t.quickShare || 'Share');
+      el('quickShareBtn').setAttribute('title', t.quickShare || 'Share');
+    }
+    if (el('errorFallbackMsg') && t.errorFallbackMsg) el('errorFallbackMsg').textContent = t.errorFallbackMsg;
+    if (el('errorReloadBtn') && t.errorReload) el('errorReloadBtn').textContent = t.errorReload;
+    if (el('errorResetBtn') && t.errorReset) el('errorResetBtn').textContent = t.errorReset;
     levelSelect.setAttribute('aria-label', t.difficultyLabel);
     for (const node of document.querySelectorAll('[data-text]')) {
       const val = t[node.dataset.text];
@@ -2766,10 +2865,8 @@
 
   languageEl.onchange = () => {
     langChoice = matchLanguage(languageEl.value);
-    try {
-      if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
-      else localStorage.removeItem(LANG_KEY);
-    } catch {}
+    if (langChoice) safeStorageSet(LANG_KEY, langChoice);
+    else safeStorageRemove(LANG_KEY);
     if (location.protocol !== 'file:') {
       const url = new URL(location.href);
       url.searchParams.delete('lang');

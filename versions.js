@@ -37,7 +37,7 @@
       open.rel = 'noopener noreferrer';
       const download = make('a',words.savePast);
       download.href = path;
-      download.download = 'xiangqi-'+version+'.html';
+      download.download = 'chess-master-'+version+'.html';
       for (const link of [open,download]) link.setAttribute('aria-label',link.textContent+' '+version);
       const actions = document.createElement('span');
       actions.append(open,download);
