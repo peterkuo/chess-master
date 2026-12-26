@@ -2,11 +2,19 @@
 
 > 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-## 目前狀態（v005）
+## 目前狀態（v006）
 - **授權**：**GNU GPL-3.0-or-later**（專案例外：內建 Stockfish 19 Lite Single WASM，`stockfish@19.0.2`）。
 - **正式站**：`https://peterkuo.github.io/chess-master/`（Repo：`peterkuo/chess-master`，分支：`main`）。
 - **歷史歸檔**：`history/index.json` 已收錄 `v003`（`ec51cf0`）與 `v001`（`340126e`）。
-- **本輪更新（v005｜Wave1-PublicFix 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）**：
+- **本輪更新（v006｜依外部實測回饋完成 5 項信任感與體驗修繕）**：
+  - **猜招防洩題＋分級提示**：進入猜招自動暫停／隱藏 AI 評估箭頭與勝率並鎖定 `#studyEvalBtn`（退出猜招、從此接手或換局時自動恢復）；猜招面板新增 `#studyHintBtn`（第 1 下標示起點棋子虛線圈、第 2 下顯示正解虛線箭頭），使用提示之步數另計次、不計入純命中率。
+  - **12 局經典名局補齊完整歷史原局**：`classics.js` 全部 15 局 `ancient` 經典名局皆達完整歷史終局（如〈世紀之局〉補齊至 82 手 `41...Rc2#` 並標 `mate: true`、卡斯帕羅夫不朽 87 手、卡爾森 vs 阿南德 115 手等），全庫 100 局經 `engine.js` 100% 合法步與將死驗證。
+  - **西洋棋標準雙欄回合棋譜**：`describeMoveList()` 帶入 `fullmove`，`#moveLog` 與 `#studyMoves` 改採 `.move-pair` 標準回合雙欄（`1. e4 c5` / `2. Nc3 Nc6`，直向單列橫捲、橫向雙欄表格式），打譜進度改顯示回合數（消除「17 步絕殺顯示 33 步」的困惑）。
+  - **修正引擎棋力宣稱（18 語系＋README）**：移除 `3400+ ELO` 說法，改為誠實專業的「Stockfish 19 Lite NNUE 全力模式，實際棋力依裝置效能與思考時間而異」，並同步修正其餘 15 語系 `helpLevels` 誤留之 Pure-JS 敘述。
+  - **首次預設難度改為 Lv.2**：`config.js` `defaultLevel` 由 `4` 調為 `2`（新手友善，同時記住使用者上次選擇）。
+  - **共通規範提案**：已將上述 5 項沉澱為棋類全面體檢標準，送交 `webapp-kit` 登記提案 **`R106`**（rev 1，回條 `id: 2786`，`proposed`）。
+  - **驗收結果（v006）**：重建 `offline.html`；`node --test tools/verify.mjs tests/chess-master.test.mjs` **22/22 PASS**、`stability-lint` **0 error / 0 warn**、`stability-smoke` **5/5 gates PASS**。
+- **前期更新（v005｜Wave1-PublicFix 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）**：
   - **P0 名局著法空白與跨棋種殘留修復**：
     - `app.js`：`renderStudyPanel()` 改讀 `info.san` / `info.cap`（及 `studyMoveLabels[studyCursor]?.san`），並將吃子標籤改用 `.cap-tag`，救回全部 100 局名局打譜著法列；`renderMoveLog()` 未來步數改為 `.is-future`；定義 `window.chessCanApplyUpdate` 供 `site.js` 安全更新判斷；清理未接線設定殘留事件。
     - `index.html` + `style.css`：`.piece-tray` 改為 `repeat(6, 1fr)`（橫向 `repeat(3, 1fr)`），托盤按鈕改用純 SVG Staunton 棋子取代系統字元；白方去象棋紅字改用暖木色 `.is-white-side`；`#pvpActivePanel` 補齊 `#pvpActiveRulesBox` 與 `#pvpActiveActionRow` ID；直向 `main` 改 flex column、三個 PvP 橫幅收攏至 `.pvp-banners`（橫向固定於右側第 3 列），徹底消除橫幅擠扁棋盤的破版風險。
@@ -41,8 +49,9 @@ node tools/preview.mjs
 ```
 - **注意**：本輪 v004 之 R2 升級直接套用於 `chess-master`，下次從 `../chess` 執行 `tools/sync-ui.mjs` 前請先 `git diff` 比對避免覆蓋 `config.js`、`index.html`、`style.css`、`app.js` 與 `locales.js` 的新增項目。
 
-## 已驗收項目（v004）
-- 單元與靜態驗證：`node --test tools/verify.mjs tests/chess-master.test.mjs` **20/20 PASS**（含 Stockfish 19 WASM、18 語系、單檔 `offline.html`、歷史歸檔隔離）。
-- 無頭 Edge CDP 實測：**25/25 PASS**（桌面 `1280×800`、手機 `390×844` 與 `offline.html file://` 均 0 console/page/HTTP 錯誤、0px 水平溢出、主控制鍵 ≥ 44×44px、`e2e4/e7e5` 對弈與 `schemaVersion: 1` 重整還原、損毀 JSON 降級、R053 分享複製乾淨網址與 1.8s Toast 自動淡出、QR `<svg>`、`?`/`Esc`、`#copyFallbackRow` 在 modal 內、`#errorFallback` 逃生出口與 `v003` 歷史清單）。
+## 已驗收項目（v006）
+- 單元與靜態驗證：`node --test tools/verify.mjs tests/chess-master.test.mjs` **22/22 PASS**（含 Stockfish 19 WASM、100 局名局引擎合法步／將死驗證、v006 五項修繕斷言、18 語系、單檔 `offline.html`、歷史歸檔隔離）。
+- 靜態與無頭瀏覽器煙霧測試：`stability-lint` **0 error / 0 warn**、`stability-smoke` **5/5 gates PASS**。
 - **待實機項目**：iOS Safari / Android Chrome 主畫面安裝更新流程、實體手機震動／音效與 P2P 雙機跨網連線對戰。
 - **未動範圍**：依協調指示未更動 `webApps` 公開清單（待協調者批次同步）。
+- **下一步建議（v007 候選）**：「你是從哪一步開始輸的？」賽後關鍵失誤覆盤（對局結束後以 SF19 掃描前 3 處最大勝率轉折點，一鍵跳回該局面重挑 AI）。

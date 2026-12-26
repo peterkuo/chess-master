@@ -5,7 +5,7 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- 尚未執行 `sync-ui.mjs` 回填輕量版 `../chess`：本輪（v004）R2 規範升級（`config.js` 命名修復、Design Tokens、toast 修復、R053 分享、防禦性前端與翻譯修正）係直接套用於 `chess-master`。日後從 `../chess` 執行 `tools/sync-ui.mjs` 前須先比對差異，避免覆蓋回退。
+- 尚未執行 `sync-ui.mjs` 回填輕量版 `../chess`：v004～v006 的多項升級與修繕（R2 規範、SF19 顯形、猜招防洩題＋提示、12 局完整原局、雙欄回合棋譜、預設 Lv.2）係直接套用於 `chess-master`。日後從 `../chess` 執行 `tools/sync-ui.mjs` 前須先比對差異，避免覆蓋回退。
 
 ## 🎯 第一層：願景、憲法與真人原話（神聖不可動區）
 
@@ -32,6 +32,7 @@
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
 ### 關鍵決策（為何這樣做）
+- `2026-12-26`｜v006 專業信任與體驗修繕（並立案共通提案 `R106`）｜依實測回饋完成五項修正：猜招自動隱藏評估並提供兩段式提示（不灌水純命中率）、12 局截斷經典名局補齊完整歷史原局（100 局引擎驗證）、棋譜改西洋棋標準雙欄回合格式、移除 `3400+ ELO` 改誠實 SF19 全力模式說明（18 語系全補）、首次預設難度改 Lv.2。L1–L5 已於 v003 承繼輕量版校準結果，不重複重校以免分歧。
 - `2026-12-25`｜四層規範與 R2 全面升級（v004）｜補齊 `og:type`/`og:title`/`og:description`/`og:url`/`og:image`、Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、`prefers-reduced-motion`、全域錯誤逃生出口、`schemaVersion: 1` 安全儲存包裝、R053 乾淨網址分享卡 `#shareAppBtn`（優先 `navigator.share`，降級複製 `https://peterkuo.github.io/chess-master/` 並顯示 1.8s Toast）、終局高亮 `#quickShareBtn`、`?` 開說明與 `Esc` 收彈窗、以及 `.github/workflows/verify.yml` ＋ `tools/smoke.mjs`。
 - `2026-12-24`｜預覽與快取清單同步｜新增 `ai-lite.js` 時須同步 `tools/preview.mjs` allowlist、`index.html`、`sw.js` 與 `tools/offline.mjs`，避免區網預覽 404 或離線缺檔。
 

@@ -392,6 +392,32 @@ button:disabled {
   scrollbar-width: thin;
 }
 
+.move-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.move-num {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  padding-inline-end: 1px;
+}
+
+.move-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 28px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  user-select: none;
+}
+
 .move-chip {
   flex: 0 0 auto;
   min-width: 0;
@@ -1383,8 +1409,9 @@ pre {
   .move-log {
     grid-column: 2;
     grid-row: 4;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     align-content: flex-start;
     overflow-x: hidden;
     overflow-y: auto;
@@ -1393,7 +1420,25 @@ pre {
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid var(--line);
-    gap: 5px;
+    gap: 4px;
+  }
+  .move-log .move-pair,
+  .study-moves .move-pair {
+    display: grid;
+    grid-template-columns: 2.3em minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    align-items: center;
+    width: 100%;
+  }
+  .move-log .move-num,
+  .study-moves .move-num {
+    text-align: end;
+    padding-inline-end: 3px;
+  }
+  .move-log .move-chip,
+  .study-moves .move-chip {
+    justify-content: flex-start;
+    width: 100%;
   }
   .action-bar {
     grid-column: 2;
@@ -1500,11 +1545,18 @@ pre {
     white-space: normal;
   }
   .study-moves {
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     align-content: flex-start;
     overflow-x: hidden;
     overflow-y: auto;
     padding-right: 2px;
+    gap: 4px;
+  }
+  .study-moves > .move-chip {
+    align-self: flex-start;
+    width: auto;
   }
   .study-controls button {
     min-height: var(--tap-min);

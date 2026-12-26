@@ -79,7 +79,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 Grandmaster WASM Levels:</strong> Same 5 familiar tiers from Beginner to Master, plus Level 6 full-strength Grandmaster benchmarked against the human ceiling (3400+ ELO), powered by Stockfish 19 Lite NNUE in WebAssembly with native MultiPV WDL evaluation.<br><strong>License note:</strong> Unlike other MIT-licensed TaiOne apps, this edition is licensed under <strong>GNU GPL-3.0-or-later</strong> due to bundled Stockfish 19 WASM. For an MIT-licensed edition, use lightweight Chess.",
+    "helpLevels": "<strong>6 Grandmaster WASM Levels:</strong> Same 5 familiar tiers from Beginner to Master, plus Level 6 <strong>Grandmaster</strong> running Stockfish 19 Lite NNUE at full strength (actual playing strength varies with device performance and thinking time). Runs locally in a Web Worker with MultiPV + WDL evaluation and 100% offline support.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -322,7 +322,11 @@ const messages = {
     "errorReload": "Reload",
     "errorReset": "Reset & reload",
     "sfLoading": "Loading SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Hint",
+    "studyHintPiece": "Hint: move the highlighted piece on {sq}",
+    "studyHintMove": "Hint: try {move}",
+    "studyGuessHintsUsed": "{n} hint(s) used"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -402,7 +406,7 @@ const messages = {
     "urlConfirmEndgame": "此網址將進入殘局擺盤模式。",
     "helpPlay": "<strong>玩法：</strong>點選棋子，再點高亮格即可走棋。完整支援王車易位、吃過路兵與兵升變；隨時可按「換手」改執另一方。",
     "helpTools": "<strong>工具列：</strong>「悔棋／前進」可連續復原或重做；「評估」即時顯示前幾好步與勝率徽章（點數字可直接走該步）；「棋局」內含開新局、100 局名局打譜、擺設殘局與 PGN／FEN 存取。",
-    "helpLevels": "<strong>六級特級大師 WASM 引擎：</strong>前五級沿用與輕量版一致的階梯名稱（初學入門～省市強豪），第 6 級解鎖全火力「特級大師」，<strong>對標人類天花板</strong>（3400+ ELO）。內建 Stockfish 19 Lite NNUE（單執行緒 WebAssembly），於背景 Web Worker 運算不卡畫面，評估採原生 MultiPV 與校準勝率。<br><strong>授權特別說明：</strong>與 TaiOne 其他 MIT 授權專案不同，本特級大師版因內建 Stockfish 19 WASM 引擎，整體採用 <strong>GNU GPL-3.0-or-later</strong> 授權。若需 MIT 授權版本，請改用輕量版「西洋棋」。",
+    "helpLevels": "<strong>六級特級大師 WASM 引擎：</strong>前五級沿用與輕量版一致的階梯名稱（初學入門～省市強豪），第 6 級解鎖「特級大師」——<strong>Stockfish 19 Lite NNUE 全力模式</strong>，實際棋力依裝置效能與思考時間而異。於背景 Web Worker 獨立運行，提供 MultiPV + WDL 勝率評估且 100% 支援離線。",
     "prefsTitle": "偏好設定",
     "soundLabel": "木頭落子音效",
     "startupModeLabel": "下次開啟預設難度",
@@ -645,7 +649,11 @@ const messages = {
     "errorReload": "重新載入",
     "errorReset": "重設設定並重載",
     "sfLoading": "SF19 啟動中…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 提示",
+    "studyHintPiece": "提示：請移動標示的棋子（{sq}）",
+    "studyHintMove": "提示：試試 {move}",
+    "studyGuessHintsUsed": "已用提示 {n} 次"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -725,7 +733,7 @@ const messages = {
     "urlConfirmEndgame": "此链接将进入残局摆盘模式。",
     "helpPlay": "<strong>玩法：</strong>点选棋子，再点高亮格即可走棋。完整支持王车易位、吃过路兵与兵升变；随时可按“换手”改执另一方。",
     "helpTools": "<strong>工具栏：</strong>“悔棋／前进”可连续复原或重做；“评估”实时显示前几好步与胜率徽章（点数字可直接走该步）；“棋局”内含开新局、100 局名局打谱、摆设残局与 PGN／FEN 存取。",
-    "helpLevels": "<strong>六级特级大师 WASM 引擎：</strong>前五级沿用与轻量版一致的阶梯名称（初学入门～省市强豪），第 6 级解锁全火力“特级大师”，<strong>对标人类天花板</strong>（3400+ ELO）。内置 Stockfish 19 Lite NNUE（单线程 WebAssembly），在后台 Web Worker 运算不卡画面。<br><strong>授权特别说明：</strong>与 TaiOne 其他 MIT 授权项目不同，本特级大师版因内置 Stockfish 19 WASM 引擎，整体采用 <strong>GNU GPL-3.0-or-later</strong> 授权。若需 MIT 授权版本，请改用轻量版“国际象棋”。",
+    "helpLevels": "<strong>六级特级大师 WASM 引擎：</strong>前五级沿用与轻量版一致的阶梯名称（初学入门～省市强豪），第 6 级解锁“特级大师”——<strong>Stockfish 19 Lite NNUE 全力模式</strong>，实际棋力依设备性能与思考时间而异。在后台 Web Worker 独立运行，提供 MultiPV + WDL 胜率评估且 100% 支持离线。",
     "prefsTitle": "偏好设置",
     "soundLabel": "木头落子音效",
     "startupModeLabel": "下次启动默认难度",
@@ -968,7 +976,11 @@ const messages = {
     "errorReload": "重新加载",
     "errorReset": "重置设置并重载",
     "sfLoading": "SF19 启动中…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 提示",
+    "studyHintPiece": "提示：请移动标示的棋子（{sq}）",
+    "studyHintMove": "提示：试试 {move}",
+    "studyGuessHintsUsed": "已用提示 {n} 次"
   },
   "ja": {
     "name": "日本語",
@@ -1048,7 +1060,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6段階グランドマスター WASM エンジン：</strong>初級〜達人の5段階に加え、レベル6は <strong>Stockfish 19 Lite NNUE フル出力モード</strong>（実戦棋力は端末性能と思考時間により変動）。Web Worker で動作し、オフライン完全対応。",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -1291,7 +1303,11 @@ const messages = {
     "errorReload": "再読み込み",
     "errorReset": "設定を初期化して再読込",
     "sfLoading": "SF19 起動中…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 ヒント",
+    "studyHintPiece": "ヒント：{sq} の駒を動かしてください",
+    "studyHintMove": "ヒント：{move} を試してください",
+    "studyGuessHintsUsed": "ヒント使用 {n} 回"
   },
   "ko": {
     "name": "한국어",
@@ -1371,7 +1387,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6단계 그랜드마스터 WASM 엔진:</strong> 입문~고수 5단계에 더해 6단계는 <strong>Stockfish 19 Lite NNUE 풀파워 모드</strong>로 동작합니다(실제 기력은 기기 성능과 사고 시간에 따라 달라집니다). Web Worker 기반, 완전 오프라인 지원.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -1614,7 +1630,11 @@ const messages = {
     "errorReload": "새로고침",
     "errorReset": "설정 초기화 후 새로고침",
     "sfLoading": "SF19 로딩 중…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 힌트",
+    "studyHintPiece": "힌트: 표시된 기물({sq})을 움직여 보세요",
+    "studyHintMove": "힌트: {move} 수를 시도해 보세요",
+    "studyGuessHintsUsed": "힌트 {n}회 사용"
   },
   "es": {
     "name": "Español",
@@ -1694,7 +1714,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 niveles Gran Maestro WASM:</strong> 5 niveles graduales más el nivel 6 <strong>Gran Maestro</strong> con Stockfish 19 Lite NNUE a máxima potencia (la fuerza real varía según el dispositivo y el tiempo de cálculo). 100 % sin conexión.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -1937,7 +1957,11 @@ const messages = {
     "errorReload": "Recargar",
     "errorReset": "Restablecer y recargar",
     "sfLoading": "Cargando SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Pista",
+    "studyHintPiece": "Pista: mueve la pieza marcada en {sq}",
+    "studyHintMove": "Pista: prueba {move}",
+    "studyGuessHintsUsed": "{n} pista(s) usada(s)"
   },
   "pt": {
     "name": "Português",
@@ -2017,7 +2041,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 níveis Grande Mestre WASM:</strong> 5 níveis progressivos mais o nível 6 <strong>Grande Mestre</strong> com Stockfish 19 Lite NNUE em potência máxima (a força real varia conforme o dispositivo e o tempo de cálculo). 100% offline.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -2260,7 +2284,11 @@ const messages = {
     "errorReload": "Recarregar",
     "errorReset": "Redefinir e recarregar",
     "sfLoading": "Carregando SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Dica",
+    "studyHintPiece": "Dica: mova a peça destacada em {sq}",
+    "studyHintMove": "Dica: tente {move}",
+    "studyGuessHintsUsed": "{n} dica(s) usada(s)"
   },
   "fr": {
     "name": "Français",
@@ -2340,7 +2368,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 niveaux Grand Maître WASM :</strong> 5 niveaux progressifs plus le niveau 6 <strong>Grand Maître</strong> propulsé par Stockfish 19 Lite NNUE à pleine puissance (la force réelle dépend de l’appareil et du temps de réflexion). 100 % hors ligne.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -2583,7 +2611,11 @@ const messages = {
     "errorReload": "Recharger",
     "errorReset": "Réinitialiser et recharger",
     "sfLoading": "Chargement SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Indice",
+    "studyHintPiece": "Indice : déplacez la pièce indiquée en {sq}",
+    "studyHintMove": "Indice : essayez {move}",
+    "studyGuessHintsUsed": "{n} indice(s) utilisé(s)"
   },
   "de": {
     "name": "Deutsch",
@@ -2663,7 +2695,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 Großmeister-WASM-Stufen:</strong> 5 vertraute Stufen plus Stufe 6 <strong>Großmeister</strong> mit Stockfish 19 Lite NNUE bei voller Leistung (tatsächliche Spielstärke abhängig von Gerät und Bedenkzeit). 100 % offlinefähig.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -2906,7 +2938,11 @@ const messages = {
     "errorReload": "Neu laden",
     "errorReset": "Zurücksetzen & neu laden",
     "sfLoading": "SF19 wird geladen…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Tipp",
+    "studyHintPiece": "Tipp: Ziehe die markierte Figur auf {sq}",
+    "studyHintMove": "Tipp: Probiere {move}",
+    "studyGuessHintsUsed": "{n} Tipp(s) genutzt"
   },
   "it": {
     "name": "Italiano",
@@ -2986,7 +3022,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 livelli Grande Maestro WASM:</strong> 5 livelli progressivi più il livello 6 <strong>Grande Maestro</strong> con Stockfish 19 Lite NNUE a piena potenza (la forza effettiva dipende dal dispositivo e dal tempo de calcolo). 100% offline.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -3229,7 +3265,11 @@ const messages = {
     "errorReload": "Ricarica",
     "errorReset": "Reimposta e ricarica",
     "sfLoading": "Caricamento SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Aiuto",
+    "studyHintPiece": "Aiuto: muovi il pezzo evidenziato su {sq}",
+    "studyHintMove": "Aiuto: prova {move}",
+    "studyGuessHintsUsed": "{n} aiuto/i usato/i"
   },
   "ru": {
     "name": "Русский",
@@ -3309,7 +3349,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 уровней Гроссмейстер WASM:</strong> 5 привычных уровней плюс 6-й уровень <strong>Гроссмейстер</strong> на полной мощности Stockfish 19 Lite NNUE (реальная сила зависит от устройства и времени расчёта). 100% офлайн.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -3552,7 +3592,11 @@ const messages = {
     "errorReload": "Перезагрузить",
     "errorReset": "Сбросить и перезагрузить",
     "sfLoading": "Загрузка SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Подсказка",
+    "studyHintPiece": "Подсказка: походите фигурой с {sq}",
+    "studyHintMove": "Подсказка: попробуйте {move}",
+    "studyGuessHintsUsed": "Подсказок: {n}"
   },
   "tr": {
     "name": "Türkçe",
@@ -3632,7 +3676,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 Büyükusta WASM Seviyesi:</strong> 5 temel seviye ve tam güçte Stockfish 19 Lite NNUE çalıştıran 6. seviye <strong>Büyükusta</strong> (gerçek oyun gücü cihaza ve düşünme süresine göre değişir). %100 çevrimdışı.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -3875,7 +3919,11 @@ const messages = {
     "errorReload": "Yeniden yükle",
     "errorReset": "Sıfırla ve yenile",
     "sfLoading": "SF19 yükleniyor…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 İpucu",
+    "studyHintPiece": "İpucu: {sq} karesindeki taşı oynayın",
+    "studyHintMove": "İpucu: {move} hamlesini deneyin",
+    "studyGuessHintsUsed": "{n} ipucu kullanıldı"
   },
   "ar": {
     "name": "العربية",
@@ -3955,7 +4003,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 مستويات أستاذ كبير WASM:</strong> خمسة مستويات متدرجة بالإضافة إلى المستوى 6 <strong>أستاذ كبير</strong> بمحرك Stockfish 19 Lite NNUE بكامل قوته (تختلف القوة الفعلية حسب أداء الجهاز ووقت التفكير). يعمل دون إنترنت.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -4198,7 +4246,11 @@ const messages = {
     "errorReload": "إعادة التحميل",
     "errorReset": "إعادة الضبط والتحميل",
     "sfLoading": "جارٍ تشغيل SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 تلميح",
+    "studyHintPiece": "تلميح: حرّك القطعة المحددة في {sq}",
+    "studyHintMove": "تلميح: جرّب {move}",
+    "studyGuessHintsUsed": "استُخدم {n} تلميح"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4278,7 +4330,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 ग्रैंडमास्टर WASM स्तर:</strong> 5 परिचित स्तरों के साथ स्तर 6 <strong>ग्रैंडमास्टर</strong>, जो पूर्ण शक्ति पर Stockfish 19 Lite NNUE चलाता है (वास्तविक क्षमता डिवाइस और सोचने के समय पर निर्भर करती है)। 100% ऑफ़लाइन।",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -4521,7 +4573,11 @@ const messages = {
     "errorReload": "पुनः लोड करें",
     "errorReset": "रीसेट करें और लोड करें",
     "sfLoading": "SF19 लोड हो रहा है…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 संकेत",
+    "studyHintPiece": "संकेत: {sq} पर चिह्नित मोहरे को चलें",
+    "studyHintMove": "संकेत: {move} आज़माएँ",
+    "studyGuessHintsUsed": "{n} संकेत उपयोग"
   },
   "bn": {
     "name": "বাংলা",
@@ -4601,7 +4657,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>৬টি গ্র্যান্ডমাস্টার WASM স্তর:</strong> ৫টি পরিচিত স্তরের সাথে স্তর ৬ <strong>গ্র্যান্ডমাস্টার</strong>, যা পূর্ণ শক্তিতে Stockfish 19 Lite NNUE চালায় (প্রকৃত শক্তি ডিভাইস ও ভাবনার সময়ের উপর নির্ভর করে)। ১০০% অফলাইন।",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -4844,7 +4900,11 @@ const messages = {
     "errorReload": "পুনরায় লোড করুন",
     "errorReset": "রিসেট ও রিলোড",
     "sfLoading": "SF19 লোড হচ্ছে…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 ইঙ্গিত",
+    "studyHintPiece": "ইঙ্গিত: {sq} ঘরের চিহ্নিত ঘুঁটিটি চালুন",
+    "studyHintMove": "ইঙ্গিত: {move} চেষ্টা করুন",
+    "studyGuessHintsUsed": "{n}টি ইঙ্গিত ব্যবহৃত"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4924,7 +4984,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 Level Grandmaster WASM:</strong> 5 tingkat familiar ditambah Level 6 <strong>Grandmaster</strong> dengan Stockfish 19 Lite NNUE kekuatan penuh (kekuatan aktual bergantung pada perangkat dan waktu berpikir). 100% luring.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -5167,7 +5227,11 @@ const messages = {
     "errorReload": "Muat ulang",
     "errorReset": "Reset & muat ulang",
     "sfLoading": "Memuat SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Petunjuk",
+    "studyHintPiece": "Petunjuk: gerakkan bidak yang ditandai di {sq}",
+    "studyHintMove": "Petunjuk: coba {move}",
+    "studyGuessHintsUsed": "{n} petunjuk dipakai"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5247,7 +5311,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>6 cấp Đại kiện tướng WASM:</strong> 5 cấp quen thuộc cùng cấp 6 <strong>Đại kiện tướng</strong> chạy Stockfish 19 Lite NNUE toàn lực (sức cờ thực tế tùy thiết bị và thời gian tính). 100% ngoại tuyến.",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -5490,7 +5554,11 @@ const messages = {
     "errorReload": "Tải lại",
     "errorReset": "Đặt lại & tải lại",
     "sfLoading": "Đang tải SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 Gợi ý",
+    "studyHintPiece": "Gợi ý: di chuyển quân được đánh dấu ở {sq}",
+    "studyHintMove": "Gợi ý: thử nước {move}",
+    "studyGuessHintsUsed": "Đã dùng {n} gợi ý"
   },
   "th": {
     "name": "ไทย",
@@ -5570,7 +5638,7 @@ const messages = {
     "urlConfirmEndgame": "This link opens endgame setup. Switching will pause your current game.",
     "helpPlay": "<strong>How to play:</strong> Tap a piece, then tap a highlighted square to move. Supports castling, en passant, and pawn promotion. Tap <em>Swap</em> to switch sides anytime.",
     "helpTools": "<strong>Controls:</strong> <em>Undo / Redo</em> steps back or forward; <em>Evaluate</em> shows top ranked moves with win percentages (tap any badge to play that move); <em>Game</em> opens New Game, 100 Classic Studies, Endgame Setup, and PGN/FEN import &amp; export.",
-    "helpLevels": "<strong>6 AI Levels:</strong> Pure-JavaScript engine from Beginner to Grandmaster Max, plus progressive evaluation (Fast / Deep / Maximum) with ranked win percentages.<br><strong>License:</strong> GNU GPL-3.0-or-later (Stockfish 19 Lite WASM — unlike other MIT-licensed TaiOne apps).",
+    "helpLevels": "<strong>ระดับแกรนด์มาสเตอร์ WASM 6 ระดับ:</strong> 5 ระดับมาตรฐาน พร้อมระดับ 6 <strong>แกรนด์มาสเตอร์</strong> ใช้ Stockfish 19 Lite NNUE เต็มกำลัง (ความแข็งแกร่งจริงขึ้นอยู่กับอุปกรณ์และเวลาคิด) ใช้งานออฟไลน์ได้ 100%",
     "prefsTitle": "Preferences",
     "soundLabel": "Wood piece sound",
     "startupModeLabel": "Next-launch default level",
@@ -5813,7 +5881,11 @@ const messages = {
     "errorReload": "โหลดใหม่",
     "errorReset": "รีเซ็ตและโหลดใหม่",
     "sfLoading": "กำลังโหลด SF19…",
-    "sfAnalyzing": "SF19…"
+    "sfAnalyzing": "SF19…",
+    "studyHint": "💡 คำใบ้",
+    "studyHintPiece": "คำใบ้: เดินหมากที่ไฮไลต์บน {sq}",
+    "studyHintMove": "คำใบ้: ลองเดิน {move}",
+    "studyGuessHintsUsed": "ใช้คำใบ้ {n} ครั้ง"
   }
 };
 

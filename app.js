@@ -190,6 +190,10 @@
   let studyGuessMode = false;
   let studyGuessHits = 0;
   let studyGuessTries = 0;
+  let studyGuessHints = 0;
+  let studyGuessHintLevel = 0;
+  let studyGuessHintUsedAtPly = -1;
+  let studyEvalPausedByGuess = false;
   let reviewingHistory = false;
 
   // Two-Player (Online P2P & Same-Device Tabletop) state
@@ -542,11 +546,42 @@
     }
     boardSvg.appendChild(dotsGroup);
 
+    // Guess-mode progressive hint overlay (Level 1: piece origin ring; Level 2: dashed gold arrow)
+    if (mode === 'study' && studyGuessMode && !studyBranch && studyGuessHintLevel >= 1 && studyData && studyCursor < studyData.moves.length) {
+      const hintMove = E.uciToMove(state, studyData.moves[studyCursor]);
+      if (hintMove) {
+        const hintGroup = svgEl('g', { 'pointer-events': 'none', 'data-share-omit': '1' });
+        const ha = sqToXY(hintMove.from);
+        hintGroup.appendChild(svgEl('circle', {
+          cx: ha.x, cy: ha.y, r: 26, fill: 'none', stroke: '#c0841a',
+          'stroke-width': 3, 'stroke-dasharray': '5 4', opacity: 0.94
+        }));
+        if (studyGuessHintLevel >= 2) {
+          const hb = sqToXY(hintMove.to);
+          const hdx = hb.x - ha.x, hdy = hb.y - ha.y;
+          const hdist = Math.hypot(hdx, hdy) || 1;
+          const hux = hdx / hdist, huy = hdy / hdist;
+          hintGroup.appendChild(svgEl('line', {
+            x1: ha.x + hux * 16, y1: ha.y + huy * 16,
+            x2: hb.x - hux * 18, y2: hb.y - huy * 18,
+            stroke: '#c0841a', 'stroke-width': 3.6, 'stroke-dasharray': '6 5',
+            'stroke-linecap': 'round', opacity: 0.92
+          }));
+          hintGroup.appendChild(svgEl('circle', {
+            cx: hb.x, cy: hb.y, r: 26, fill: 'none', stroke: '#c0841a',
+            'stroke-width': 2.6, 'stroke-dasharray': '4 3', opacity: 0.92
+          }));
+        }
+        boardSvg.appendChild(hintGroup);
+      }
+    }
+
     // Evaluation arrows + clickable ranked win% badges
     let evalPillsGroup = null;
     const isEvalTurnOk = pvpMode === 'local' || state.turn === playerSide;
     const isGameEnded = gameStatus.over || Boolean(pvpOutcome);
-    const showEvalNow = evalEnabled && evalArrows.length > 0 && !aiThinking && !isGameEnded &&
+    const hideEvalForGuess = mode === 'study' && studyGuessMode && !studyBranch;
+    const showEvalNow = evalEnabled && evalArrows.length > 0 && !aiThinking && !isGameEnded && !hideEvalForGuess &&
       ((mode === 'play' && isEvalTurnOk) || mode === 'study');
     if (showEvalNow) {
       const evalGroup = svgEl('g', { 'pointer-events': 'none', 'data-share-omit': '1' });
@@ -747,10 +782,11 @@
       const m = E.uciToMove(st, u);
       if (!m) break;
       const side = st.turn;
+      const fullmove = st.fullmove;
       const san = E.moveToSan(st, m);
       const cap = m.captured || '';
       E.applyMoveInPlace(st, m);
-      out.push({ san, side, cap });
+      out.push({ san, side, cap, fullmove });
     }
     return out;
   }
@@ -781,6 +817,35 @@
     return '';
   }
 
+  function appendPairedMoves(container, items, count, makeChip) {
+    let i = 0;
+    while (i < count) {
+      const it = items[i];
+      const pair = document.createElement('div');
+      pair.className = 'move-pair';
+      const num = document.createElement('span');
+      num.className = 'move-num';
+      num.textContent = `${it.fullmove}.`;
+      pair.appendChild(num);
+      if (it.side === 'w') {
+        pair.appendChild(makeChip(it, i));
+        i++;
+        if (i < count && items[i].side === 'b' && items[i].fullmove === it.fullmove) {
+          pair.appendChild(makeChip(items[i], i));
+          i++;
+        }
+      } else {
+        const ell = document.createElement('span');
+        ell.className = 'move-ellipsis';
+        ell.textContent = '…';
+        pair.appendChild(ell);
+        pair.appendChild(makeChip(it, i));
+        i++;
+      }
+      container.appendChild(pair);
+    }
+  }
+
   function renderMoveLog() {
     const logEl = el('moveLog');
     if (!logEl) return;
@@ -793,14 +858,13 @@
     const t = T();
     logEl.innerHTML = '';
     const items = describeMoveList(startFen, moves);
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
+    appendPairedMoves(logEl, items, items.length, (it, i) => {
       const ply = i + 1;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'move-chip' + (it.side === 'w' ? ' is-white-side' : ' is-black') + (ply === cursor ? ' active' : '') + (ply > cursor ? ' is-future' : '');
       const txt = document.createElement('span');
-      txt.textContent = `${ply}. ${it.san}`;
+      txt.textContent = it.san;
       btn.appendChild(txt);
       if (it.cap) {
         const badge = document.createElement('span');
@@ -821,8 +885,8 @@
           if (evalEnabled && !gameStatus.over) refreshEvaluation();
         };
       }
-      logEl.appendChild(btn);
-    }
+      return btn;
+    });
     const activeChip = logEl.querySelector('.move-chip.active');
     if (activeChip && activeChip.scrollIntoView) {
       activeChip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -875,10 +939,12 @@
           : '';
         statusText.textContent = `${t.studyModeBadge} · ${sideLabel}${capSuffix}`;
       }
-      const studyEvalMeta = !gameStatus.over ? formatEvalMeta(t) : '';
+      const studyEvalMeta = (!gameStatus.over && !(studyGuessMode && !studyBranch)) ? formatEvalMeta(t) : '';
+      const totalMoves = Math.ceil(total / 2);
+      const curMove = Math.ceil(studyCursor / 2);
       statusMeta.textContent = studyEvalMeta || (studyBranch
-        ? `${studyBranch.basePly}+${studyBranch.moves.length} / ${total}`
-        : `${studyCursor} / ${total}`);
+        ? `${Math.ceil(studyBranch.basePly / 2)}+${studyBranch.moves.length} / ${totalMoves}`
+        : `${curMove} / ${totalMoves}`);
       renderStudyPanel();
       return;
     }
@@ -1803,6 +1869,10 @@
     studyGuessMode = false;
     studyGuessHits = 0;
     studyGuessTries = 0;
+    studyGuessHints = 0;
+    studyGuessHintLevel = 0;
+    studyGuessHintUsedAtPly = -1;
+    if (studyEvalPausedByGuess) { evalEnabled = true; studyEvalPausedByGuess = false; }
     selectedSq = -1;
     evalArrows = [];
     el('studyStatus').textContent = '';
@@ -1833,14 +1903,13 @@
 
     let activeEl = (!studyBranch && studyCursor === 0 ? startChip : null);
     const visibleCount = studyGuessMode ? Math.min(studyCursor, studyMoveLabels.length) : studyMoveLabels.length;
-    for (let i = 0; i < visibleCount; i++) {
-      const info = studyMoveLabels[i];
+    appendPairedMoves(listEl, studyMoveLabels, visibleCount, (info, i) => {
       const chip = document.createElement('button');
       chip.type = 'button';
       const isAct = !studyBranch && studyCursor === i + 1;
       chip.className = 'move-chip' + (info.side === 'w' ? ' is-white-side' : ' is-black') + (isAct ? ' active' : '');
       const labelSpan = document.createElement('span');
-      labelSpan.textContent = `${i + 1}. ${info.san}`;
+      labelSpan.textContent = info.san;
       chip.appendChild(labelSpan);
       if (info.cap) {
         const cap = document.createElement('span');
@@ -1849,21 +1918,26 @@
         chip.appendChild(cap);
       }
       chip.onclick = () => jumpStudy(i + 1);
-      listEl.appendChild(chip);
       if (isAct) activeEl = chip;
-    }
+      return chip;
+    });
     if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest', inline: 'center' });
 
+    const inGuess = studyGuessMode && !studyBranch;
     el('studyFirstBtn').disabled = !studyBranch && studyCursor === 0;
     el('studyPrevBtn').disabled = !studyBranch && studyCursor === 0;
     el('studyNextBtn').disabled = Boolean(studyBranch) || studyCursor >= studyData.moves.length;
     el('studyPlayBtn').setAttribute('aria-pressed', studyAutoTimer ? 'true' : 'false');
     el('studyPlayBtn').querySelector('.btn-icon').textContent = studyAutoTimer ? '⏸' : '▶';
     el('studyPlayBtn').querySelector('.btn-label').textContent = studyAutoTimer ? t.studyPause : t.studyPlay;
-    el('studyEvalBtn').setAttribute('aria-pressed', evalEnabled ? 'true' : 'false');
+    el('studyEvalBtn').setAttribute('aria-pressed', (evalEnabled && !inGuess) ? 'true' : 'false');
+    el('studyEvalBtn').disabled = inGuess;
     if (el('studyGuessBtn')) {
       el('studyGuessBtn').setAttribute('aria-pressed', studyGuessMode ? 'true' : 'false');
       el('studyGuessBtn').disabled = studyData.moves.length === 0;
+    }
+    if (el('studyHintBtn')) {
+      el('studyHintBtn').hidden = !(inGuess && studyCursor < studyData.moves.length);
     }
 
     const retBtn = el('studyReturnBtn');
@@ -1882,6 +1956,8 @@
     abortAllSearch();
     studyBranch = null;
     studyCursor = Math.max(0, Math.min(studyData.moves.length, targetPly));
+    studyGuessHintLevel = 0;
+    studyGuessHintUsedAtPly = -1;
     selectedSq = -1;
     evalArrows = [];
     rebuildStudyPosition();
@@ -1892,7 +1968,7 @@
     }
     updateStatusAndButtons();
     renderBoard();
-    if (evalEnabled && !gameStatus.over) refreshEvaluation();
+    if (evalEnabled && !gameStatus.over && !(studyGuessMode && !studyBranch)) refreshEvaluation();
   }
 
   function stepStudy(delta) {
@@ -1925,13 +2001,18 @@
     if (!studyBranch && studyCursor < studyData.moves.length && studyData.moves[studyCursor] === uci) {
       const nextPly = studyCursor + 1;
       const hitLabel = studyMoveLabels[studyCursor]?.san || uci;
-      if (studyGuessMode) { studyGuessHits++; studyGuessTries++; }
+      const usedHint = (studyGuessHintUsedAtPly === studyCursor);
+      if (studyGuessMode) {
+        studyGuessTries++;
+        if (!usedHint) studyGuessHits++;
+      }
       const pct = studyGuessTries > 0 ? Math.round((studyGuessHits / studyGuessTries) * 100) : 100;
+      const hintSuffix = studyGuessHints > 0 ? ' · ' + t.studyGuessHintsUsed.replace('{n}', String(studyGuessHints)) : '';
       jumpStudy(nextPly, true);
       if (studyGuessMode) {
-        el('studyStatus').textContent = nextPly >= studyData.moves.length
+        el('studyStatus').textContent = (nextPly >= studyData.moves.length
           ? t.studyGuessDone.replace('{hits}', String(studyGuessHits)).replace('{tries}', String(studyGuessTries)).replace('{pct}', String(pct))
-          : t.studyGuessHit.replace('{move}', hitLabel).replace('{hits}', String(studyGuessHits)).replace('{tries}', String(studyGuessTries));
+          : t.studyGuessHit.replace('{move}', hitLabel).replace('{hits}', String(studyGuessHits)).replace('{tries}', String(studyGuessTries))) + hintSuffix;
       }
       if ((studyGuessMode || studyData.cat === 'tactics') && !gameStatus.over && nextPly < studyData.moves.length) {
         const expectedStudy = studyData;
@@ -1941,9 +2022,10 @@
             jumpStudy(nextPly + 1, true);
             if (studyGuessMode) {
               const p2 = studyGuessTries > 0 ? Math.round((studyGuessHits / studyGuessTries) * 100) : 100;
-              el('studyStatus').textContent = (nextPly + 1 >= studyData.moves.length)
+              const hs2 = studyGuessHints > 0 ? ' · ' + t.studyGuessHintsUsed.replace('{n}', String(studyGuessHints)) : '';
+              el('studyStatus').textContent = ((nextPly + 1 >= studyData.moves.length)
                 ? t.studyGuessDone.replace('{hits}', String(studyGuessHits)).replace('{tries}', String(studyGuessTries)).replace('{pct}', String(p2))
-                : t.studyGuessPrompt.replace('{hits}', String(studyGuessHits)).replace('{tries}', String(studyGuessTries));
+                : t.studyGuessPrompt.replace('{hits}', String(studyGuessHits)).replace('{tries}', String(studyGuessTries))) + hs2;
             }
           }
         }, 420);
@@ -2020,7 +2102,7 @@
     updateStatusAndButtons();
   };
   el('studyEvalBtn').onclick = () => {
-    if (mode !== 'study') return;
+    if (mode !== 'study' || (studyGuessMode && !studyBranch)) return;
     evalEnabled = !evalEnabled;
     updateStatusAndButtons();
     if (evalEnabled) refreshEvaluation();
@@ -2031,17 +2113,50 @@
       if (mode !== 'study' || !studyData || studyData.moves.length === 0) return;
       stopStudyAuto();
       studyGuessMode = !studyGuessMode;
+      studyGuessHintLevel = 0;
+      studyGuessHintUsedAtPly = -1;
       if (studyGuessMode) {
+        if (evalEnabled) {
+          studyEvalPausedByGuess = true;
+          evalEnabled = false;
+        }
+        if (evalAbort) { evalAbort.aborted = true; evalAbort = null; }
+        evalArrows = [];
         studyGuessHits = 0;
         studyGuessTries = 0;
+        studyGuessHints = 0;
         if (studyBranch) studyBranch = null;
         if (studyCursor >= studyData.moves.length) studyCursor = 0;
         rebuildStudyPosition();
         el('studyStatus').textContent = T().studyGuessPrompt.replace('{hits}', '0').replace('{tries}', '0');
       } else {
+        if (studyEvalPausedByGuess) {
+          evalEnabled = true;
+          studyEvalPausedByGuess = false;
+        }
         el('studyStatus').textContent = '';
       }
       updateStatusAndButtons();
+      renderBoard();
+      if (!studyGuessMode && evalEnabled && !gameStatus.over) refreshEvaluation();
+    };
+  }
+  if (el('studyHintBtn')) {
+    el('studyHintBtn').onclick = () => {
+      if (mode !== 'study' || !studyGuessMode || studyBranch || !studyData || studyCursor >= studyData.moves.length) return;
+      const hintMove = E.uciToMove(state, studyData.moves[studyCursor]);
+      if (!hintMove) return;
+      if (studyGuessHintUsedAtPly !== studyCursor) {
+        studyGuessHints++;
+        studyGuessHintUsedAtPly = studyCursor;
+      }
+      studyGuessHintLevel = Math.min(2, studyGuessHintLevel + 1);
+      const t = T();
+      const sqName = E.sqToAlg(hintMove.from);
+      const sanName = studyMoveLabels[studyCursor]?.san || studyData.moves[studyCursor];
+      el('studyStatus').textContent = studyGuessHintLevel === 1
+        ? t.studyHintPiece.replace('{sq}', sqName)
+        : t.studyHintMove.replace('{move}', sanName);
       renderBoard();
     };
   }
@@ -2049,6 +2164,10 @@
   el('studyTakeoverBtn').onclick = () => {
     if (mode !== 'study' || !studyData) return;
     stopStudyAuto();
+    if (studyEvalPausedByGuess) { evalEnabled = true; studyEvalPausedByGuess = false; }
+    studyGuessMode = false;
+    studyGuessHintLevel = 0;
+    studyGuessHintUsedAtPly = -1;
     disconnectPvpIfActive(true);
     level = MAX_LEVEL;
     levelSelect.value = String(level);
@@ -2069,6 +2188,10 @@
   el('studyExitBtn').onclick = () => {
     stopStudyAuto();
     abortAllSearch();
+    if (studyEvalPausedByGuess) { evalEnabled = true; studyEvalPausedByGuess = false; }
+    studyGuessMode = false;
+    studyGuessHintLevel = 0;
+    studyGuessHintUsedAtPly = -1;
     mode = 'play';
     selectedSq = -1;
     evalArrows = [];

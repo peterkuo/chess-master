@@ -11,7 +11,7 @@ const ChessConfig = {
   engineName: 'Stockfish 19 Lite WASM',
   licenseName: 'GNU GPL-3.0-or-later',
   levels: [1, 2, 3, 4, 5, 6],
-  defaultLevel: 4,
+  defaultLevel: 2,
   defaultEvalProfile: 'deep'
 };
 const CHESS_CONFIG = ChessConfig;

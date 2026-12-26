@@ -38,8 +38,47 @@ test('Stockfish 19 WASM single-piece searchmoves filters to selected square', as
   for (const item of top) assert.equal(item.move.from, g1);
 });
 
-test('synced 100 built-in classic studies are present and valid', () => {
+test('synced 100 built-in classic studies are present and 100% engine-valid', () => {
   assert.equal(C.GAMES.length, 100);
+  for (const g of C.GAMES) {
+    const st = E.parseFen(g.fen || E.INITIAL_FEN);
+    for (const uci of g.moves) {
+      const m = E.uciToMove(st, uci);
+      assert.ok(m, `Illegal move ${uci} in ${g.id}`);
+      E.applyMoveInPlace(st, m);
+    }
+    if (g.mate) {
+      const status = E.getGameStatus(st);
+      assert.equal(status.over, true, `Expected mate ending for ${g.id}`);
+      assert.equal(status.reason, 'checkmate', `Expected checkmate reason for ${g.id}`);
+    }
+  }
+  const fischer = C.GAMES.find(g => g.id === 'cls-game-of-century');
+  assert.equal(fischer.moves.length, 82);
+  assert.equal(fischer.mate, true);
+  const kasparov = C.GAMES.find(g => g.id === 'cls-kasparov-topalov');
+  assert.equal(kasparov.moves.length, 87);
+  const carlsen = C.GAMES.find(g => g.id === 'cls-carlsen-anand');
+  assert.equal(carlsen.moves.length, 115);
+});
+
+test('v006 fixes: guess anti-leak+hint, paired move log, honest SF19 wording, default Lv.2', () => {
+  const appJs = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const cfg = readFileSync(new URL('../config.js', import.meta.url), 'utf8');
+  const loc = readFileSync(new URL('../locales.js', import.meta.url), 'utf8');
+
+  assert.match(cfg, /defaultLevel:\s*2\b/);
+  assert.doesNotMatch(loc, /3400\+\s*ELO/i);
+  assert.match(loc, /"studyHint":/);
+  assert.match(loc, /"studyGuessHintsUsed":/);
+  assert.match(html, /id="studyHintBtn"/);
+  assert.match(appJs, /studyEvalPausedByGuess/);
+  assert.match(appJs, /hideEvalForGuess/);
+  assert.match(appJs, /function appendPairedMoves/);
+  assert.match(css, /\.move-pair\s*\{/);
+  assert.match(css, /\.move-num\s*\{/);
 });
 
 test('study moves renderer reads san/cap fields and UI fixes stay wired', () => {
