@@ -649,6 +649,14 @@
       };
       function tuySafe(v) { return v; }
 
+      const formatPillText = (idx, item) => {
+        const mark = rankMarks[idx] || String(idx + 1);
+        if (item.mate !== null && item.mate !== undefined) {
+          return `${mark} ${item.mate > 0 ? '#' : '-#'}${Math.abs(item.mate)}`;
+        }
+        return `${mark} ${item.winPct}%`;
+      };
+
       if (selectedSq >= 0) {
         const best = evalArrows[0];
         drawArrow(sqToXY(best.move.from), sqToXY(best.move.to), palette[0], 4.6, 0.78, 0);
@@ -656,7 +664,7 @@
           const item = evalArrows[i];
           const dest = sqToXY(item.move.to);
           const isCap = Boolean(activeBoard[item.move.to]);
-          drawPill(dest.x, isCap ? dest.y - 19 : dest.y, `${rankMarks[i] || (i + 1)} ${item.winPct}%`, i, item.move);
+          drawPill(dest.x, isCap ? dest.y - 19 : dest.y, formatPillText(i, item), i, item.move);
         }
       } else {
         const raySeen = new Map();
@@ -674,7 +682,7 @@
           const item = evalArrows[i];
           const dest = sqToXY(item.move.to);
           const isCap = Boolean(activeBoard[item.move.to]);
-          drawPill(dest.x, isCap ? dest.y - 19 : dest.y, `${rankMarks[i] || (i + 1)} ${item.winPct}%`, i, item.move);
+          drawPill(dest.x, isCap ? dest.y - 19 : dest.y, formatPillText(i, item), i, item.move);
         }
       }
       boardSvg.appendChild(evalGroup);
@@ -747,30 +755,50 @@
     return out;
   }
 
+  function formatEvalScore(item) {
+    if (!item) return '';
+    if (item.mate !== null && item.mate !== undefined) {
+      return (item.mate > 0 ? '#' : '-#') + Math.abs(item.mate);
+    }
+    if (Math.abs(item.score) >= 18000) {
+      return item.score > 0 ? '#1' : '-#1';
+    }
+    const pawns = (item.score / 100).toFixed(1);
+    return (item.score >= 0 ? '+' : '') + pawns;
+  }
+
+  function formatEvalMeta(t) {
+    if (!evalEnabled) return '';
+    if (evalRunning && evalDepth === 0) {
+      const ready = typeof AI.isReady === 'function' && AI.isReady();
+      return ready ? (t.sfAnalyzing || 'SF19…') : (t.sfLoading || 'Loading SF19…');
+    }
+    if (evalDepth > 0) {
+      const topScore = evalArrows.length > 0 ? formatEvalScore(evalArrows[0]) : '';
+      const depthTag = `SF19 d${evalDepth}${evalRunning ? '…' : ''}`;
+      return topScore ? `${depthTag} · ${topScore}` : depthTag;
+    }
+    return '';
+  }
+
   function renderMoveLog() {
     const logEl = el('moveLog');
     if (!logEl) return;
-    if (mode !== 'play') {
+    if (mode !== 'play' || moves.length === 0) {
       logEl.hidden = true;
+      logEl.innerHTML = '';
       return;
     }
     logEl.hidden = false;
     const t = T();
     logEl.innerHTML = '';
-    if (moves.length === 0) {
-      const empty = document.createElement('span');
-      empty.className = 'move-log-empty';
-      empty.textContent = t.moveLogEmpty;
-      logEl.appendChild(empty);
-      return;
-    }
     const items = describeMoveList(startFen, moves);
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       const ply = i + 1;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'move-chip' + (ply === cursor ? ' active' : '') + (ply > cursor ? ' future' : '');
+      btn.className = 'move-chip' + (it.side === 'w' ? ' is-white-side' : ' is-black') + (ply === cursor ? ' active' : '') + (ply > cursor ? ' is-future' : '');
       const txt = document.createElement('span');
       txt.textContent = `${ply}. ${it.san}`;
       btn.appendChild(txt);
@@ -847,9 +875,10 @@
           : '';
         statusText.textContent = `${t.studyModeBadge} · ${sideLabel}${capSuffix}`;
       }
-      statusMeta.textContent = studyBranch
+      const studyEvalMeta = !gameStatus.over ? formatEvalMeta(t) : '';
+      statusMeta.textContent = studyEvalMeta || (studyBranch
         ? `${studyBranch.basePly}+${studyBranch.moves.length} / ${total}`
-        : `${studyCursor} / ${total}`;
+        : `${studyCursor} / ${total}`);
       renderStudyPanel();
       return;
     }
@@ -870,13 +899,13 @@
         evalSlot.className = 'eval-slot is-triple';
         selfSel.hidden = false;
         oppSel.hidden = false;
-        selfSel.className = 'eval-mini-sel is-red';
+        selfSel.className = 'eval-mini-sel is-white-side';
         oppSel.className = 'eval-mini-sel is-black';
       } else {
         evalSlot.className = 'eval-slot is-pair';
         selfSel.hidden = false;
         oppSel.hidden = true;
-        selfSel.className = 'eval-mini-sel ' + (playerSide === 'w' ? 'is-red' : 'is-black');
+        selfSel.className = 'eval-mini-sel ' + (playerSide === 'w' ? 'is-white-side' : 'is-black');
       }
     }
     el('backToStudyBtn').hidden = !studyReturnPoint || pvpMode !== 'ai';
@@ -1026,7 +1055,11 @@
       statusText.textContent = t.aiTurn;
     }
 
-    statusMeta.textContent = t.moveCount.replace('{n}', String(cursor));
+    const evalMeta = (!aiThinking && !effectiveOver) ? formatEvalMeta(t) : '';
+    const aiSfMeta = (aiThinking && level === MAX_LEVEL)
+      ? ((typeof AI.isReady === 'function' && AI.isReady()) ? (t.sfAnalyzing || 'SF19…') : (t.sfLoading || 'Loading SF19…'))
+      : '';
+    statusMeta.textContent = aiSfMeta || evalMeta || t.moveCount.replace('{n}', String(cursor));
     renderMoveLog();
 
     if (pvpMode === 'online' && pvpSpectator) {
@@ -1603,7 +1636,16 @@
         btn.type = 'button';
         btn.className = `tray-piece ${cls}${setupSelectedTray === p ? ' selected' : ''}`;
         btn.disabled = rem <= 0 && setupSelectedTray !== p;
-        btn.innerHTML = `<span>${E.PIECE_SYMBOLS[p]}</span><span class="tray-count">${rem}</span>`;
+        btn.setAttribute('aria-label', `${E.PIECE_SYMBOLS[p]} (${rem})`);
+        const iconSvg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+        const g = svgEl('g', { transform: 'translate(20, 20)' });
+        g.appendChild(createPieceSvgGroup(p, 34));
+        iconSvg.appendChild(g);
+        btn.appendChild(iconSvg);
+        const countEl = document.createElement('span');
+        countEl.className = 'tray-count';
+        countEl.textContent = String(rem);
+        btn.appendChild(countEl);
         btn.onclick = () => {
           setupSelectedSq = -1;
           setupSelectedTray = (setupSelectedTray === p) ? '' : p;
@@ -1614,7 +1656,7 @@
       }
     };
     fillTray(el('trayBlack'), ['k', 'q', 'r', 'b', 'n', 'p'], 'black');
-    fillTray(el('trayWhite'), ['K', 'Q', 'R', 'B', 'N', 'P'], 'red');
+    fillTray(el('trayWhite'), ['K', 'Q', 'R', 'B', 'N', 'P'], 'white-side');
   }
 
   function handleSetupSquareTap(sq) {
@@ -1796,12 +1838,14 @@
       const chip = document.createElement('button');
       chip.type = 'button';
       const isAct = !studyBranch && studyCursor === i + 1;
-      chip.className = 'move-chip' + (info.side === 'w' ? ' is-red' : ' is-black') + (isAct ? ' active' : '');
-      chip.textContent = info.label;
-      if (info.captured) {
+      chip.className = 'move-chip' + (info.side === 'w' ? ' is-white-side' : ' is-black') + (isAct ? ' active' : '');
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = `${i + 1}. ${info.san}`;
+      chip.appendChild(labelSpan);
+      if (info.cap) {
         const cap = document.createElement('span');
-        cap.className = 'move-cap';
-        cap.textContent = t.capturePrefix + E.PIECE_SYMBOLS[info.captured];
+        cap.className = 'cap-tag';
+        cap.textContent = t.capturePrefix + E.PIECE_SYMBOLS[info.cap];
         chip.appendChild(cap);
       }
       chip.onclick = () => jumpStudy(i + 1);
@@ -1880,7 +1924,7 @@
     const uci = E.moveToUci(move);
     if (!studyBranch && studyCursor < studyData.moves.length && studyData.moves[studyCursor] === uci) {
       const nextPly = studyCursor + 1;
-      const hitLabel = studyMoveLabels[studyCursor]?.label || uci;
+      const hitLabel = studyMoveLabels[studyCursor]?.san || uci;
       if (studyGuessMode) { studyGuessHits++; studyGuessTries++; }
       const pct = studyGuessTries > 0 ? Math.round((studyGuessHits / studyGuessTries) * 100) : 100;
       jumpStudy(nextPly, true);
@@ -2744,10 +2788,7 @@
   const soundToggle = el('soundToggle');
   const evalProfileSelect = el('evalProfileSelect');
   const evalSelfSelect = el('evalSelfSelect');
-  const evalToggleBtn = el('evalToggleBtn');
   const evalOpponentSelect = el('evalOpponentSelect');
-  const evalOpponentPrefSelect = el('evalOpponentPrefSelect');
-  const startupModeSelect = el('startupModeSelect');
   soundToggle.checked = prefs.sound;
   soundToggle.onchange = () => { prefs.sound = soundToggle.checked; savePrefs(); };
   evalProfileSelect.value = prefs.evalProfile;
@@ -2757,12 +2798,6 @@
     savePrefs();
     if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
   };
-  if (evalToggleBtn) {
-    evalToggleBtn.onclick = () => {
-      if (mode === 'play') evalBtn.onclick();
-      else if (mode === 'study' && el('studyEvalBtn')) el('studyEvalBtn').onclick();
-    };
-  }
   if (evalSelfSelect) {
     evalSelfSelect.onchange = () => {
       prefs.evalSelf = Math.max(1, Math.min(MAX_LEVEL, Number(evalSelfSelect.value) || MAX_LEVEL));
@@ -2770,42 +2805,25 @@
       if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
     };
   }
-  const onEvalOpponentChange = sourceSel => {
-    const v = sourceSel.value;
-    prefs.evalOpponent = v === 'auto' ? 'auto' : Math.max(1, Math.min(MAX_LEVEL, Number(v) || MAX_LEVEL));
-    if (evalOpponentSelect) evalOpponentSelect.value = String(prefs.evalOpponent);
-    if (evalOpponentPrefSelect) evalOpponentPrefSelect.value = String(prefs.evalOpponent);
-    savePrefs();
-    if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
-  };
-  if (evalOpponentSelect) evalOpponentSelect.onchange = () => onEvalOpponentChange(evalOpponentSelect);
-  if (evalOpponentPrefSelect) evalOpponentPrefSelect.onchange = () => onEvalOpponentChange(evalOpponentPrefSelect);
-  if (startupModeSelect) {
-    startupModeSelect.value = prefs.startupMode;
-    startupModeSelect.onchange = () => {
-      prefs.startupMode = startupModeSelect.value === 'fixed' ? 'fixed' : 'last';
+  if (evalOpponentSelect) {
+    evalOpponentSelect.onchange = () => {
+      const v = evalOpponentSelect.value;
+      prefs.evalOpponent = v === 'auto' ? 'auto' : Math.max(1, Math.min(MAX_LEVEL, Number(v) || MAX_LEVEL));
       savePrefs();
-      updateStartupStatus();
-    };
-  }
-  if (el('saveStartupBtn')) {
-    el('saveStartupBtn').onclick = () => {
-      prefs.startupMode = 'fixed';
-      prefs.fixedLevel = level;
-      if (startupModeSelect) startupModeSelect.value = 'fixed';
-      savePrefs();
-      updateStartupStatus(true);
+      if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
     };
   }
 
-  function updateStartupStatus(justSaved = false) {
-    if (!el('startupStatus')) return;
-    const t = T();
-    const lvName = t['level' + prefs.fixedLevel];
-    if (justSaved) el('startupStatus').textContent = t.startupSaved.replace('{level}', lvName);
-    else if (prefs.startupMode === 'fixed') el('startupStatus').textContent = t.startupFixedInfo.replace('{level}', lvName);
-    else el('startupStatus').textContent = t.startupLastInfo;
-  }
+  function updateStartupStatus() {}
+
+  window.chessCanApplyUpdate = () => (
+    mode === 'play' &&
+    pvpMode === 'ai' &&
+    cursor === 0 &&
+    moves.length === 0 &&
+    startFen === E.INITIAL_FEN &&
+    !aiThinking
+  );
 
   // --- Translation ---
   el('version').textContent = RELEASE;

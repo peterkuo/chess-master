@@ -69,7 +69,6 @@
           <option value="flip" data-text="pvpOrientFlip">Auto-flip (phone)</option>
         </select>
         <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 5v4.06C7.83 9.76 4.1 13.78 3 19c2.52-3.38 6.13-4.96 11-5.05V18l7-6.5L14 5z"/></svg>
         </button>
@@ -88,21 +87,23 @@
 
     <div id="moveLog" class="move-log" role="listbox" aria-label="Move history"></div>
 
-    <div id="pvpConsentBanner" class="pvp-banner" hidden role="alert">
-      <span id="pvpConsentText"></span>
-      <div class="pvp-banner-actions">
-        <button id="pvpDeclineBtn" type="button" class="small-btn" data-text="pvpDecline">Decline</button>
-        <button id="pvpAcceptBtn" type="button" class="small-btn primary-btn" data-text="pvpAccept">Accept</button>
+    <div class="pvp-banners">
+      <div id="pvpConsentBanner" class="pvp-banner" hidden role="alert">
+        <span id="pvpConsentText"></span>
+        <div class="pvp-banner-actions">
+          <button id="pvpDeclineBtn" type="button" class="small-btn" data-text="pvpDecline">Decline</button>
+          <button id="pvpAcceptBtn" type="button" class="small-btn primary-btn" data-text="pvpAccept">Accept</button>
+        </div>
       </div>
-    </div>
 
-    <div id="pvpOppAssistBar" class="pvp-opp-assist" hidden></div>
+      <div id="pvpOppAssistBar" class="pvp-opp-assist" hidden></div>
 
-    <div id="pvpDrawResignBar" class="pvp-banner" hidden>
-      <div class="pvp-banner-actions">
-        <button id="pvpBarDrawBtn" type="button" class="small-btn" data-text="pvpOfferDraw">Offer draw</button>
-        <button id="pvpBarResignBtn" type="button" class="small-btn danger-btn" data-text="pvpResign">Resign</button>
-        <button id="pvpBarCancelBtn" type="button" class="small-btn" data-text="cancel">Cancel</button>
+      <div id="pvpDrawResignBar" class="pvp-banner" hidden>
+        <div class="pvp-banner-actions">
+          <button id="pvpBarDrawBtn" type="button" class="small-btn" data-text="pvpOfferDraw">Offer draw</button>
+          <button id="pvpBarResignBtn" type="button" class="small-btn danger-btn" data-text="pvpResign">Resign</button>
+          <button id="pvpBarCancelBtn" type="button" class="small-btn" data-text="cancel">Cancel</button>
+        </div>
       </div>
     </div>
 
@@ -223,6 +224,10 @@
 
     <section class="help-group prefs-box">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
       <label class="toggle-row">
         <span data-text="soundLabel">Wood piece sound</span>
         <input id="soundToggle" type="checkbox" checked>
@@ -362,18 +367,14 @@
       <div id="exportShareGroup">
         <p class="export-group-title" data-text="exportGroupPos">Current position (play from here)</p>
         <div class="export-grid">
-          <button id="shareEndgameBtn" type="button" class="export-card export-card-wide">
-            <strong data-text="shareEndgame">Share endgame</strong>
-            <span data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
-          </button>
-          <button id="showQrBtn" type="button" class="export-card">
-            <strong data-text="showQr">QR Code</strong>
-            <span data-text="showQrDesc">Scan face-to-face to open this position</span>
-          </button>
-          <button id="copyShareUrlBtn" type="button" class="export-card">
-            <strong data-text="copyEndgameUrl">Copy endgame link</strong>
-            <span data-text="copyEndgameUrlDesc">Link only — opens at this exact board</span>
-          </button>
+          <div class="export-pair-card export-card-wide">
+            <div class="export-triple-btns">
+              <button id="shareEndgameBtn" type="button" data-text="shareEndgame">Share endgame</button>
+              <button id="copyShareUrlBtn" type="button" data-text="copyEndgameUrl">Copy link</button>
+              <button id="showQrBtn" type="button" data-text="showQr">QR Code</button>
+            </div>
+            <span class="export-pair-desc" data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
+          </div>
           <button id="copyStudyUrlBtn" type="button" class="export-card export-card-wide">
             <strong data-text="copyStudyUrl">Copy study link</strong>
             <span data-text="copyStudyUrlDesc">Opens a step-by-step replay from move 1</span>
@@ -563,25 +564,27 @@
           <span id="pvpActiveInfo"></span>
           <button id="pvpActiveCopyBtn" type="button" class="small-btn" data-text="pvpCopyInvite">Copy invite link</button>
         </div>
-        <div class="pref-row">
-          <span data-text="pvpUndoRule">Undo rule</span>
-          <select id="pvpMidUndo" aria-label="Undo rule">
-            <option value="consent" data-text="pvpUndoConsent">Mutual consent</option>
-            <option value="none" data-text="pvpUndoNone">No undo</option>
-          </select>
+        <div id="pvpActiveRulesBox" class="menu-stack">
+          <div class="pref-row">
+            <span data-text="pvpUndoRule">Undo rule</span>
+            <select id="pvpMidUndo" aria-label="Undo rule">
+              <option value="consent" data-text="pvpUndoConsent">Mutual consent</option>
+              <option value="none" data-text="pvpUndoNone">No undo</option>
+            </select>
+          </div>
+          <div class="pref-row">
+            <span data-text="pvpAssistRule">AI assist</span>
+            <select id="pvpMidAssist" aria-label="AI assist">
+              <option value="off" data-text="pvpAssistOff">Disabled</option>
+              <option value="both" data-text="pvpAssistBoth">Both sides</option>
+              <option value="red" data-text="pvpAssistWhite">White only</option>
+              <option value="black" data-text="pvpAssistBlack">Black only</option>
+            </select>
+          </div>
+          <button id="pvpProposeRulesBtn" type="button" class="primary-btn" data-text="pvpProposeRules">Propose rule change</button>
         </div>
-        <div class="pref-row">
-          <span data-text="pvpAssistRule">AI assist</span>
-          <select id="pvpMidAssist" aria-label="AI assist">
-            <option value="off" data-text="pvpAssistOff">Disabled</option>
-            <option value="both" data-text="pvpAssistBoth">Both sides</option>
-            <option value="red" data-text="pvpAssistWhite">White only</option>
-            <option value="black" data-text="pvpAssistBlack">Black only</option>
-          </select>
-        </div>
-        <button id="pvpProposeRulesBtn" type="button" class="primary-btn" data-text="pvpProposeRules">Propose rule change</button>
       </div>
-      <div class="btn-row">
+      <div id="pvpActiveActionRow" class="btn-row">
         <button id="pvpActiveDrawBtn" type="button" data-text="pvpOfferDraw">Offer draw</button>
         <button id="pvpActiveRematchBtn" type="button" data-text="pvpRematch">Rematch</button>
         <button id="pvpActiveResignBtn" type="button" class="danger-btn" data-text="pvpResign">Resign</button>

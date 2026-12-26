@@ -320,7 +320,9 @@ const messages = {
     "shareAppCopied": "App link copied",
     "errorFallbackMsg": "Something unexpected happened. Your game can be reloaded safely.",
     "errorReload": "Reload",
-    "errorReset": "Reset & reload"
+    "errorReset": "Reset & reload",
+    "sfLoading": "Loading SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -641,7 +643,9 @@ const messages = {
     "shareAppCopied": "已複製分享網址",
     "errorFallbackMsg": "發生未預期的錯誤，可先重新載入恢復畫面。",
     "errorReload": "重新載入",
-    "errorReset": "重設設定並重載"
+    "errorReset": "重設設定並重載",
+    "sfLoading": "SF19 啟動中…",
+    "sfAnalyzing": "SF19…"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -962,7 +966,9 @@ const messages = {
     "shareAppCopied": "已复制分享网址",
     "errorFallbackMsg": "发生未预期的错误，可先重新加载恢复画面。",
     "errorReload": "重新加载",
-    "errorReset": "重置设置并重载"
+    "errorReset": "重置设置并重载",
+    "sfLoading": "SF19 启动中…",
+    "sfAnalyzing": "SF19…"
   },
   "ja": {
     "name": "日本語",
@@ -1283,7 +1289,9 @@ const messages = {
     "shareAppCopied": "アプリのリンクをコピーしました",
     "errorFallbackMsg": "予期しないエラーが発生しました。再読み込みして復旧できます。",
     "errorReload": "再読み込み",
-    "errorReset": "設定を初期化して再読込"
+    "errorReset": "設定を初期化して再読込",
+    "sfLoading": "SF19 起動中…",
+    "sfAnalyzing": "SF19…"
   },
   "ko": {
     "name": "한국어",
@@ -1604,7 +1612,9 @@ const messages = {
     "shareAppCopied": "앱 링크가 복사되었습니다",
     "errorFallbackMsg": "예기치 않은 오류가 발생했습니다. 새로고침하여 복구할 수 있습니다.",
     "errorReload": "새로고침",
-    "errorReset": "설정 초기화 후 새로고침"
+    "errorReset": "설정 초기화 후 새로고침",
+    "sfLoading": "SF19 로딩 중…",
+    "sfAnalyzing": "SF19…"
   },
   "es": {
     "name": "Español",
@@ -1925,7 +1935,9 @@ const messages = {
     "shareAppCopied": "Enlace copiado",
     "errorFallbackMsg": "Ocurrió un error inesperado. Puedes recargar la página.",
     "errorReload": "Recargar",
-    "errorReset": "Restablecer y recargar"
+    "errorReset": "Restablecer y recargar",
+    "sfLoading": "Cargando SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "pt": {
     "name": "Português",
@@ -2246,7 +2258,9 @@ const messages = {
     "shareAppCopied": "Link copiado",
     "errorFallbackMsg": "Ocorreu um erro inesperado. Você pode recarregar a página.",
     "errorReload": "Recarregar",
-    "errorReset": "Redefinir e recarregar"
+    "errorReset": "Redefinir e recarregar",
+    "sfLoading": "Carregando SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "fr": {
     "name": "Français",
@@ -2567,7 +2581,9 @@ const messages = {
     "shareAppCopied": "Lien copié",
     "errorFallbackMsg": "Une erreur inattendue est survenue. Vous pouvez recharger la page.",
     "errorReload": "Recharger",
-    "errorReset": "Réinitialiser et recharger"
+    "errorReset": "Réinitialiser et recharger",
+    "sfLoading": "Chargement SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "de": {
     "name": "Deutsch",
@@ -2888,7 +2904,9 @@ const messages = {
     "shareAppCopied": "Link kopiert",
     "errorFallbackMsg": "Ein unerwarteter Fehler ist aufgetreten. Du kannst die Seite neu laden.",
     "errorReload": "Neu laden",
-    "errorReset": "Zurücksetzen & neu laden"
+    "errorReset": "Zurücksetzen & neu laden",
+    "sfLoading": "SF19 wird geladen…",
+    "sfAnalyzing": "SF19…"
   },
   "it": {
     "name": "Italiano",
@@ -3209,7 +3227,9 @@ const messages = {
     "shareAppCopied": "Link copiato",
     "errorFallbackMsg": "Si è verificato un errore imprevisto. Puoi ricaricare la pagina.",
     "errorReload": "Ricarica",
-    "errorReset": "Reimposta e ricarica"
+    "errorReset": "Reimposta e ricarica",
+    "sfLoading": "Caricamento SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "ru": {
     "name": "Русский",
@@ -3530,7 +3550,9 @@ const messages = {
     "shareAppCopied": "Ссылка скопирована",
     "errorFallbackMsg": "Произошла непредвиденная ошибка. Можно перезагрузить страницу.",
     "errorReload": "Перезагрузить",
-    "errorReset": "Сбросить и перезагрузить"
+    "errorReset": "Сбросить и перезагрузить",
+    "sfLoading": "Загрузка SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "tr": {
     "name": "Türkçe",
@@ -3851,7 +3873,9 @@ const messages = {
     "shareAppCopied": "Bağlantı kopyalandı",
     "errorFallbackMsg": "Beklenmeyen bir hata oluştu. Sayfayı yeniden yükleyebilirsiniz.",
     "errorReload": "Yeniden yükle",
-    "errorReset": "Sıfırla ve yenile"
+    "errorReset": "Sıfırla ve yenile",
+    "sfLoading": "SF19 yükleniyor…",
+    "sfAnalyzing": "SF19…"
   },
   "ar": {
     "name": "العربية",
@@ -4172,7 +4196,9 @@ const messages = {
     "shareAppCopied": "تم نسخ الرابط",
     "errorFallbackMsg": "حدث خطأ غير متوقع. يمكنك إعادة تحميل الصفحة.",
     "errorReload": "إعادة التحميل",
-    "errorReset": "إعادة الضبط والتحميل"
+    "errorReset": "إعادة الضبط والتحميل",
+    "sfLoading": "جارٍ تشغيل SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4493,7 +4519,9 @@ const messages = {
     "shareAppCopied": "लिंक कॉपी किया गया",
     "errorFallbackMsg": "कोई अप्रत्याशित त्रुटि हुई। आप पृष्ठ पुनः लोड कर सकते हैं।",
     "errorReload": "पुनः लोड करें",
-    "errorReset": "रीसेट करें और लोड करें"
+    "errorReset": "रीसेट करें और लोड करें",
+    "sfLoading": "SF19 लोड हो रहा है…",
+    "sfAnalyzing": "SF19…"
   },
   "bn": {
     "name": "বাংলা",
@@ -4814,7 +4842,9 @@ const messages = {
     "shareAppCopied": "লিংক কপি হয়েছে",
     "errorFallbackMsg": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনি পৃষ্ঠাটি পুনরায় লোড করতে পারেন।",
     "errorReload": "পুনরায় লোড করুন",
-    "errorReset": "রিসেট ও রিলোড"
+    "errorReset": "রিসেট ও রিলোড",
+    "sfLoading": "SF19 লোড হচ্ছে…",
+    "sfAnalyzing": "SF19…"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5135,7 +5165,9 @@ const messages = {
     "shareAppCopied": "Tautan disalin",
     "errorFallbackMsg": "Terjadi kesalahan tak terduga. Anda dapat memuat ulang halaman.",
     "errorReload": "Muat ulang",
-    "errorReset": "Reset & muat ulang"
+    "errorReset": "Reset & muat ulang",
+    "sfLoading": "Memuat SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5456,7 +5488,9 @@ const messages = {
     "shareAppCopied": "Đã sao chép liên kết",
     "errorFallbackMsg": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại trang.",
     "errorReload": "Tải lại",
-    "errorReset": "Đặt lại & tải lại"
+    "errorReset": "Đặt lại & tải lại",
+    "sfLoading": "Đang tải SF19…",
+    "sfAnalyzing": "SF19…"
   },
   "th": {
     "name": "ไทย",
@@ -5777,7 +5811,9 @@ const messages = {
     "shareAppCopied": "คัดลอกลิงก์แล้ว",
     "errorFallbackMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดหน้าใหม่ได้",
     "errorReload": "โหลดใหม่",
-    "errorReset": "รีเซ็ตและโหลดใหม่"
+    "errorReset": "รีเซ็ตและโหลดใหม่",
+    "sfLoading": "กำลังโหลด SF19…",
+    "sfAnalyzing": "SF19…"
   }
 };
 

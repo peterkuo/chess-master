@@ -126,6 +126,7 @@ const ChessAI = (() => {
   `;
 
   let backendPromise = null;
+  let backendReady = false;
   let activeJob = null;
 
   function createBrowserBackend() {
@@ -159,7 +160,7 @@ const ChessAI = (() => {
         if (data.type === 'fatal') {
           readyReject(Error(data.message));
         } else if (data.type === 'line') {
-          if (data.line === 'readyok') readyResolve();
+          if (data.line === 'readyok') { backendReady = true; readyResolve(); }
           for (const fn of listeners) fn(data.line);
         }
       };
@@ -191,7 +192,7 @@ const ChessAI = (() => {
 
       eng.listener = line => {
         const s = String(line);
-        if (s === 'readyok') readyResolve();
+        if (s === 'readyok') { backendReady = true; readyResolve(); }
         for (const fn of listeners) fn(s);
       };
       eng.processCommand('uci');
@@ -377,7 +378,7 @@ const ChessAI = (() => {
       const out = [];
       for (const info of map.values()) {
         const m = E.uciToMove(st, info.uci);
-        if (m) out.push({ move: m, score: info.cp, winPct: info.winPct });
+        if (m) out.push({ move: m, score: info.cp, mate: info.mate ?? null, winPct: info.winPct });
       }
       out.sort((a, b) => b.score - a.score);
       return out.slice(0, limit);
@@ -426,7 +427,7 @@ const ChessAI = (() => {
         const oppLegal = E.generateLegalMoves(nextSt);
         if (oppLegal.length === 0) {
           const isMate = E.isInCheck(nextSt.board, nextSt.turn);
-          adjusted.push({ move: item.move, score: isMate ? 20000 : 0, winPct: isMate ? 99 : 50 });
+          adjusted.push({ move: item.move, score: isMate ? 20000 : 0, mate: isMate ? 1 : null, winPct: isMate ? 99 : 50 });
           continue;
         }
         const afterFen = E.stateToFen(nextSt);
@@ -447,7 +448,8 @@ const ChessAI = (() => {
           const bestOpp = vals[0].cp;
           if (Math.abs(bestOpp) >= 18000) {
             const sc = -bestOpp;
-            adjusted.push({ move: item.move, score: sc, winPct: scoreToWinPct(sc, vals[0].mate !== null ? -vals[0].mate : null) });
+            const oppMate = vals[0].mate !== null ? -vals[0].mate : null;
+            adjusted.push({ move: item.move, score: sc, mate: oppMate, winPct: scoreToWinPct(sc, oppMate) });
           } else {
             let wSum = 0, sSum = 0;
             for (const v of vals) {
@@ -456,7 +458,7 @@ const ChessAI = (() => {
               sSum += w * (-v.cp);
             }
             const expCp = Math.round(sSum / wSum);
-            adjusted.push({ move: item.move, score: expCp, winPct: scoreToWinPct(expCp) });
+            adjusted.push({ move: item.move, score: expCp, mate: null, winPct: scoreToWinPct(expCp) });
           }
         }
       }
@@ -468,6 +470,7 @@ const ChessAI = (() => {
   }
 
   async function shutdown() {
+    backendReady = false;
     if (!backendPromise) return;
     const p = backendPromise;
     backendPromise = null;
@@ -480,6 +483,7 @@ const ChessAI = (() => {
   return {
     LEVELS,
     EVAL_PROFILES,
+    isReady: () => backendReady,
     scoreToWinPct,
     chooseMoveAsync,
     evaluateMovesAsync,

@@ -53,11 +53,29 @@ main {
   min-height: 0;
   max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 136px) * 1 + 4px));
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   gap: 4px;
-  align-content: stretch;
+}
+
+.topbar,
+.status-bar,
+.move-log,
+.pvp-banners,
+.action-bar,
+.setup-bar,
+.study-bar {
+  flex: 0 0 auto;
+}
+
+.pvp-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pvp-banners:not(:has(> :not([hidden]))) {
+  display: none;
 }
 
 .topbar {
@@ -170,7 +188,7 @@ select {
 }
 
 #language {
-  max-width: 6.4rem;
+  max-width: 11rem;
 }
 
 button:active, .file-btn:active {
@@ -236,6 +254,7 @@ button:disabled {
 }
 
 .board-stage {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -520,7 +539,7 @@ button:disabled {
 
 .piece-tray {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 4px;
 }
 
@@ -537,6 +556,17 @@ button:disabled {
   flex-direction: column;
 }
 
+.tray-piece svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.tray-piece.white-side {
+  color: var(--wood-line);
+  background: #f8f4ea;
+  border-color: #d6c8ad;
+}
 .tray-piece.red { color: var(--red); }
 .tray-piece.black { color: var(--black-piece); }
 
@@ -702,6 +732,11 @@ p { margin: 0.35rem 0; }
   text-align: center;
 }
 
+.eval-mini-sel.is-white-side {
+  color: var(--wood-line);
+  border-color: rgba(91, 67, 44, 0.36);
+}
+
 .eval-mini-sel.is-red {
   color: var(--red);
   border-color: rgba(181, 43, 39, 0.36);
@@ -751,6 +786,10 @@ p { margin: 0.35rem 0; }
   font-size: 0.78rem;
   color: var(--muted);
   padding: 2px 4px;
+}
+
+.move-chip.is-white-side {
+  color: var(--wood-line);
 }
 
 .move-chip.is-red {
@@ -1037,22 +1076,34 @@ p { margin: 0.35rem 0; }
   background: var(--bg);
 }
 
-.export-pair-btns button {
-  min-height: 38px;
-  padding: 6px 10px;
+.export-triple-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.export-pair-btns button,
+.export-triple-btns button {
+  min-height: var(--tap-min);
+  padding: 6px 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
 }
 
-.export-pair-btns button + button {
+.export-pair-btns button + button,
+.export-triple-btns button + button {
   border-left: 1px solid var(--line);
 }
 
-.export-pair-btns button:hover {
+.export-pair-btns button:hover,
+.export-triple-btns button:hover {
   background: var(--btn);
 }
 
@@ -1277,17 +1328,18 @@ pre {
     align-items: center;
   }
   main {
+    display: grid;
     width: 100%;
     height: 100%;
     max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(10px, env(safe-area-inset-bottom))) * 1 + 19rem));
     grid-template-columns: minmax(0, 1fr) 17rem;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     column-gap: 18px;
     row-gap: 6px;
   }
   .board-stage {
     grid-column: 1;
-    grid-row: 1 / 5;
+    grid-row: 1 / 6;
     height: 100%;
     min-height: 0;
   }
@@ -1315,11 +1367,6 @@ pre {
     min-width: 0;
     max-width: none;
   }
-  #language {
-    flex: 0.85 1 0;
-    min-width: 0;
-    max-width: 92px;
-  }
   .status-bar {
     grid-column: 2;
     grid-row: 2;
@@ -1329,9 +1376,13 @@ pre {
     gap: 6px;
     padding: 2px 0;
   }
-  .move-log {
+  .pvp-banners {
     grid-column: 2;
     grid-row: 3;
+  }
+  .move-log {
+    grid-column: 2;
+    grid-row: 4;
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
@@ -1346,7 +1397,7 @@ pre {
   }
   .action-bar {
     grid-column: 2;
-    grid-row: 4;
+    grid-row: 5;
     grid-template-columns: 1fr;
     align-content: end;
     gap: 7px;
@@ -1431,14 +1482,14 @@ pre {
   .btn-label { font-size: 0.92rem; }
   .setup-bar {
     grid-column: 2;
-    grid-row: 3 / 5;
+    grid-row: 3 / 6;
     align-self: start;
     max-height: 100%;
     overflow-y: auto;
   }
   .study-bar {
     grid-column: 2;
-    grid-row: 3 / 5;
+    grid-row: 3 / 6;
     height: 100%;
     min-height: 0;
     grid-template-rows: auto minmax(0, 1fr) auto auto auto;
@@ -1459,7 +1510,7 @@ pre {
     min-height: var(--tap-min);
   }
   .piece-tray {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   .setup-actions {
     grid-template-columns: repeat(2, 1fr);
