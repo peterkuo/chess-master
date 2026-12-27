@@ -2,11 +2,17 @@
 
 > 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-## 目前狀態（v006）
+## 目前狀態（v007）
 - **授權**：**GNU GPL-3.0-or-later**（專案例外：內建 Stockfish 19 Lite Single WASM，`stockfish@19.0.2`）。
 - **正式站**：`https://peterkuo.github.io/chess-master/`（Repo：`peterkuo/chess-master`，分支：`main`）。
 - **歷史歸檔**：`history/index.json` 已收錄 `v003`（`ec51cf0`）與 `v001`（`340126e`）。
-- **本輪更新（v006｜依外部實測回饋完成 5 項信任感與體驗修繕）**：
+- **本輪更新（v007｜2026-12-27 Wave 2 棋類修繕：對齊 `TWO-PLAYER-GAME-SPEC.md` v2 ＋ `R163` 護眼配色，完整保留 SF19 WASM 與搜尋參數）**：
+  - **修復 `stability-lint` 錯誤與警告（0 error / 0 warn）**：移除原生 `window.prompt()` 改用 `#copyFallbackDialog` `<dialog>`；修復手機直向 `.board-stage { flex: 1 1 0 }` 塌陷／荒原問題改為 `flex: 0 0 auto`；`.menu-stack` 與 `.newgame-opts` 補齊 `grid-template-columns: minmax(0, 1fr)`；一併移除 `index.html` meta description 殘留之 `3400+ ELO`。
+  - **手機直向 `390×844` 5 層 Flex 重構**：頂列單行 `44px`、狀態列 `28px`、狀態→棋盤 `4px`、`.board-stage` `flex: 0 0 auto`、`#moveLog` `flex: 1 1 auto`、`#playBar` 鎖定 `50px` 高，預設單人隱藏 `#modeBadge`，手機開評估 **0px** 位移。
+  - **`R163` 護眼背景與功能區同步配色**：`?` 偏好設定新增 6 組校準預設色票＋自訂 `<input id="bgColorPicker" type="color">`（WCAG 亮度自動推導功能區與高對比文字／徽章／彈窗），深色微降棋盤亮度 `0.93`，持久化至 `chess-master.prefs`（18 語系 344 keys）。
+  - **`v2` 體驗升級**：新增 `#evalBar`（桌機 `10×780px`／手機 `4px` 水平，`0px` 位移）、`#evalBtn.is-thinking` 脈衝圓點與 `evalBasisNote`；猜招 **±3% 好手同認**（`studyGuessGood`）＋ `#shareChallengeCheck`（`#challenge=1` 不破梗分享）；賽後「覆盤找 3 大失誤」（`#reviewStrip`）＋ 本機錯題本 `chess-master.mistakes`（`#studyDialog` `cat_mistakes`）；`#boardSvg` Pointer 拖曳（觸控上偏 `30px`、`1.15x` 放大）；線上認輸加入 **3 秒二次點擊確認**（R099）。
+  - **驗收結果（v007）**：重建 `offline.html`；`node --test tools/verify.mjs tests/chess-master.test.mjs` **22/22 PASS**（含 SF19 WASM 與 MultiPV）；`stability-lint chess-master` **0 error / 0 warn**；`stability-smoke chess-master` **8/8 gates PASS**；無頭 Edge CDP（`390×844` 預設/`de`/`ar` RTL、`1280×800`、R163 深茶木/`#112233`、QR `216×216`、`file://` `offline.html`）全數 PASS。
+- **前期更新（v006｜依外部實測回饋完成 5 項信任感與體驗修繕）**：
   - **猜招防洩題＋分級提示**：進入猜招自動暫停／隱藏 AI 評估箭頭與勝率並鎖定 `#studyEvalBtn`（退出猜招、從此接手或換局時自動恢復）；猜招面板新增 `#studyHintBtn`（第 1 下標示起點棋子虛線圈、第 2 下顯示正解虛線箭頭），使用提示之步數另計次、不計入純命中率。
   - **12 局經典名局補齊完整歷史原局**：`classics.js` 全部 15 局 `ancient` 經典名局皆達完整歷史終局（如〈世紀之局〉補齊至 82 手 `41...Rc2#` 並標 `mate: true`、卡斯帕羅夫不朽 87 手、卡爾森 vs 阿南德 115 手等），全庫 100 局經 `engine.js` 100% 合法步與將死驗證。
   - **西洋棋標準雙欄回合棋譜**：`describeMoveList()` 帶入 `fullmove`，`#moveLog` 與 `#studyMoves` 改採 `.move-pair` 標準回合雙欄（`1. e4 c5` / `2. Nc3 Nc6`，直向單列橫捲、橫向雙欄表格式），打譜進度改顯示回合數（消除「17 步絕殺顯示 33 步」的困惑）。

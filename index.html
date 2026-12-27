@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Chess Master — offline Chess powered by Stockfish 19 Lite NNUE WASM (Grandmaster 3400+ ELO) with MultiPV evaluation, 100 classic studies, endgame setup, and PGN/FEN.">
+  <meta name="description" content="Chess Master — offline Chess powered by Stockfish 19 Lite NNUE WASM with MultiPV evaluation, 100 classic studies, endgame setup, and PGN/FEN.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Chess Master">
-  <meta property="og:description" content="Chess Master — offline Chess powered by Stockfish 19 Lite NNUE WASM (Grandmaster 3400+ ELO) with MultiPV evaluation, 100 classic studies, endgame setup, and PGN/FEN.">
+  <meta property="og:description" content="Chess Master — offline Chess powered by Stockfish 19 Lite NNUE WASM with MultiPV evaluation, 100 classic studies, endgame setup, and PGN/FEN.">
   <title>Chess Master</title>
   <!-- web:head -->
   <meta property="og:url" content="https://peterkuo.github.io/chess-master/">
@@ -109,10 +109,25 @@
 
     <section class="board-stage" aria-label="Chess Board">
       <div id="boardWrap" class="board-wrap">
+        <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+          <div id="evalBarFill" class="eval-bar-fill"></div>
+        </div>
         <svg id="boardSvg" viewBox="0 0 480 480" role="application" aria-label="Chess board"></svg>
         <div id="promoBar" class="promo-bar" hidden role="dialog" aria-label="Choose promotion piece"></div>
       </div>
     </section>
+
+    <div id="reviewStrip" class="review-strip" hidden>
+      <div class="review-strip-head">
+        <button id="reviewMistakesBtn" type="button" class="mini-pill" data-text="reviewMistakesBtn">Review top 3 mistakes</button>
+        <span id="reviewProgressText" class="review-progress-text" hidden></span>
+        <button id="reviewCloseBtn" type="button" class="mini-pill" hidden data-text="close">Close</button>
+      </div>
+      <div id="reviewResults" class="review-results" hidden>
+        <svg id="reviewChart" class="review-chart" viewBox="0 0 280 44" aria-hidden="true"></svg>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+    </div>
 
     <nav id="playBar" class="action-bar" aria-label="Game controls">
       <div class="move-slot">
@@ -241,6 +256,23 @@
           <option value="ultra" data-text="evalUltra">Maximum (~6.0s)</option>
         </select>
       </div>
+      <div class="pref-row pref-row-stack">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+          </div>
+          <label class="bg-custom-label">
+            <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom background">
+          </label>
+        </div>
+      </div>
+      <p class="muted eval-basis-note" data-text="evalBasisNote"></p>
     </section>
 
     <section class="help-group">
@@ -385,6 +417,10 @@
             <span data-text="shareAppDesc">Share clean app link without your current game</span>
           </button>
         </div>
+        <label id="shareChallengeRow" class="share-opt-row" hidden>
+          <input id="shareChallengeCheck" type="checkbox">
+          <span data-text="shareChallengeLabel">Share challenge (hide solution)</span>
+        </label>
       </div>
       <div id="exportNotationGroup">
         <div class="export-grid">
@@ -616,6 +652,14 @@
       <button id="errorResetBtn" type="button" class="small-btn danger-btn">Reset &amp; reload</button>
     </div>
   </div>
+  <dialog id="copyFallbackDialog" aria-labelledby="copyFallbackDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="copyFallbackDialogTitle" data-text="copyFallbackShown">Auto-copy blocked</h2>
+      <button type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <p id="copyFallbackDialogMsg" class="muted"></p>
+    <input id="copyFallbackDialogInput" type="text" class="pvp-fen-input" readonly dir="ltr">
+  </dialog>
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 
 </body>
