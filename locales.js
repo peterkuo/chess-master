@@ -345,7 +345,8 @@ const messages = {
     "cat_mistakes": "Mistakes",
     "mistakesEmpty": "No saved mistakes yet.",
     "pvpResignConfirm": "Tap again to resign",
-    "evalBarLabel": "White win rate {pct}%"
+    "evalBarLabel": "White win rate {pct}%",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -691,7 +692,8 @@ const messages = {
     "cat_mistakes": "我的錯題本",
     "mistakesEmpty": "尚無錯題紀錄。",
     "pvpResignConfirm": "再按一次確認認輸",
-    "evalBarLabel": "白方勝率 {pct}%"
+    "evalBarLabel": "白方勝率 {pct}%",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1037,7 +1039,8 @@ const messages = {
     "cat_mistakes": "我的错题本",
     "mistakesEmpty": "暂无错题记录。",
     "pvpResignConfirm": "再按一次确认认输",
-    "evalBarLabel": "白方胜率 {pct}%"
+    "evalBarLabel": "白方胜率 {pct}%",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -1383,7 +1386,8 @@ const messages = {
     "cat_mistakes": "ミス集",
     "mistakesEmpty": "保存されたミスはまだありません。",
     "pvpResignConfirm": "もう一度押して投了",
-    "evalBarLabel": "白の勝率 {pct}%"
+    "evalBarLabel": "白の勝率 {pct}%",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -1729,7 +1733,8 @@ const messages = {
     "cat_mistakes": "오답 노트",
     "mistakesEmpty": "저장된 실수가 없습니다.",
     "pvpResignConfirm": "다시 눌러 기권 확인",
-    "evalBarLabel": "백 승률 {pct}%"
+    "evalBarLabel": "백 승률 {pct}%",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -2075,7 +2080,8 @@ const messages = {
     "cat_mistakes": "Errores",
     "mistakesEmpty": "Aún no hay errores guardados.",
     "pvpResignConfirm": "Pulsa otra vez para rendirte",
-    "evalBarLabel": "Victoria blancas {pct}%"
+    "evalBarLabel": "Victoria blancas {pct}%",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -2421,7 +2427,8 @@ const messages = {
     "cat_mistakes": "Erros",
     "mistakesEmpty": "Ainda não há erros salvos.",
     "pvpResignConfirm": "Toque novamente para desistir",
-    "evalBarLabel": "Vitória brancas {pct}%"
+    "evalBarLabel": "Vitória brancas {pct}%",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -2767,7 +2774,8 @@ const messages = {
     "cat_mistakes": "Erreurs",
     "mistakesEmpty": "Aucune erreur enregistrée.",
     "pvpResignConfirm": "Appuyez encore pour abandonner",
-    "evalBarLabel": "Gain blancs {pct}%"
+    "evalBarLabel": "Gain blancs {pct}%",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -3113,7 +3121,8 @@ const messages = {
     "cat_mistakes": "Fehlerbuch",
     "mistakesEmpty": "Noch keine Fehler gespeichert.",
     "pvpResignConfirm": "Zum Aufgeben erneut tippen",
-    "evalBarLabel": "Weiß Gewinnquote {pct}%"
+    "evalBarLabel": "Weiß Gewinnquote {pct}%",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -3459,7 +3468,8 @@ const messages = {
     "cat_mistakes": "Errori",
     "mistakesEmpty": "Nessun errore salvato.",
     "pvpResignConfirm": "Tocca di nuovo per abbandonare",
-    "evalBarLabel": "Vittoria bianco {pct}%"
+    "evalBarLabel": "Vittoria bianco {pct}%",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -3805,7 +3815,8 @@ const messages = {
     "cat_mistakes": "Ошибки",
     "mistakesEmpty": "Сохранённых ошибок пока нет.",
     "pvpResignConfirm": "Нажмите ещё раз для сдачи",
-    "evalBarLabel": "Шансы белых {pct}%"
+    "evalBarLabel": "Шансы белых {pct}%",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -4151,7 +4162,8 @@ const messages = {
     "cat_mistakes": "Hatalarım",
     "mistakesEmpty": "Henüz kayıtlı hata yok.",
     "pvpResignConfirm": "Terk etmek için tekrar dokun",
-    "evalBarLabel": "Beyaz kazanma {pct}%"
+    "evalBarLabel": "Beyaz kazanma {pct}%",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -4497,7 +4509,8 @@ const messages = {
     "cat_mistakes": "أخطائي",
     "mistakesEmpty": "لا توجد أخطاء محفوظة بعد.",
     "pvpResignConfirm": "اضغط مجدداً للاستسلام",
-    "evalBarLabel": "نسبة فوز الأبيض {pct}%"
+    "evalBarLabel": "نسبة فوز الأبيض {pct}%",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4843,7 +4856,8 @@ const messages = {
     "cat_mistakes": "गलती पुस्तिका",
     "mistakesEmpty": "अभी कोई सहेजी गई गलती नहीं।",
     "pvpResignConfirm": "हार मानने के लिए फिर दबाएँ",
-    "evalBarLabel": "सफ़ेद जीत दर {pct}%"
+    "evalBarLabel": "सफ़ेद जीत दर {pct}%",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -5189,7 +5203,8 @@ const messages = {
     "cat_mistakes": "ভুলের খাতা",
     "mistakesEmpty": "এখনো কোনো ভুল সংরক্ষিত নেই।",
     "pvpResignConfirm": "হার মানতে আবার ট্যাপ করুন",
-    "evalBarLabel": "সাদা জয়ের হার {pct}%"
+    "evalBarLabel": "সাদা জয়ের হার {pct}%",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5535,7 +5550,8 @@ const messages = {
     "cat_mistakes": "Kesalahan",
     "mistakesEmpty": "Belum ada kesalahan tersimpan.",
     "pvpResignConfirm": "Ketuk lagi untuk menyerah",
-    "evalBarLabel": "Peluang menang Putih {pct}%"
+    "evalBarLabel": "Peluang menang Putih {pct}%",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5881,7 +5897,8 @@ const messages = {
     "cat_mistakes": "Sổ lỗi sai",
     "mistakesEmpty": "Chưa có lỗi sai nào được lưu.",
     "pvpResignConfirm": "Nhấn lần nữa để chịu thua",
-    "evalBarLabel": "Tỷ lệ thắng Trắng {pct}%"
+    "evalBarLabel": "Tỷ lệ thắng Trắng {pct}%",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -6227,7 +6244,8 @@ const messages = {
     "cat_mistakes": "สมุดจุดพลาด",
     "mistakesEmpty": "ยังไม่มีจุดพลาดที่บันทึกไว้",
     "pvpResignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
-    "evalBarLabel": "อัตราชนะฝ่ายขาว {pct}%"
+    "evalBarLabel": "อัตราชนะฝ่ายขาว {pct}%",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
